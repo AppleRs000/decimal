@@ -47,14 +47,13 @@
     .beaker-wrapper {
       position: relative;
       width: 220px;
-      height: 260px;
-      display: flex;
+      height: 250px;
     }
 
     /* 1L マス */
     .beaker {
       position: absolute;
-      left: 20px;
+      left: 15px;
       bottom: 0;
       width: 110px;
       height: 250px;
@@ -62,7 +61,7 @@
       border-top: none;
       border-radius: 0 0 12px 12px;
       background: rgba(255, 255, 255, 0.9);
-      overflow: hidden; /* 水が突き出ないようにマス内部でカット */
+      overflow: hidden;
       z-index: 2;
     }
 
@@ -91,23 +90,25 @@
       transition: height 0.3s ease-in-out;
     }
 
-    /* 10等分の目盛りと数字 */
+    /* 目盛りエリア */
     .scale-container {
       position: absolute;
-      left: 135px; /* マスのすぐ右側に配置 */
+      left: 130px;
       bottom: 0;
       height: 250px;
-      width: 80px;
-      display: flex;
-      flex-direction: column-reverse;
-      justify-content: space-between;
+      width: 85px;
     }
+
+    /* 各目盛りItemの位置調整 */
     .scale-line {
+      position: absolute;
+      left: 0;
       display: flex;
       align-items: center;
       gap: 6px;
-      height: 0;
+      transform: translateY(50%); /* 線と文字の中心を水位にぴったり合わせる */
     }
+
     .line {
       width: 12px;
       height: 2px;
@@ -123,6 +124,7 @@
       font-weight: bold;
       color: #0369a1;
       white-space: nowrap;
+      line-height: 1;
     }
 
     /* 数式表示 */
@@ -188,7 +190,7 @@
   <script>
     let currentUnits = 1; // 1 = 0.1L (1〜10)
 
-    // 目盛りの自動生成
+    // 目盛りの位置計算と表示
     function createScales() {
       const container = document.getElementById('scales');
       container.innerHTML = '';
@@ -197,6 +199,9 @@
         const div = document.createElement('div');
         div.className = 'scale-line';
         
+        // 各目盛りの高さをビーカーの水位（10%〜100%）と完全一致させる
+        div.style.bottom = `${i * 10}%`;
+
         const is1L = (i === 10);
         const valText = is1L ? '1.0L (1L)' : `${(i * 0.1).toFixed(1)}L`;
         
@@ -215,7 +220,7 @@
 
       currentUnits = nextUnits;
 
-      // 水を注ぐストリーム演出（増やす時だけ・マスの中に収める）
+      // 注ぐ演出
       if (delta > 0) {
         const stream = document.getElementById('stream');
         stream.style.height = '100%';
