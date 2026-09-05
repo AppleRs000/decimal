@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex,nofollow">
+  <title>しょうすう（水を入れる）たんけん</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+      background-color: #e0f2fe;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 15px;
+    }
+    h1 {
+      font-size: clamp(20px, 4.5vw, 26px);
+      color: #0284c7;
+      margin: 5px 0 15px 0;
+    }
+
+    /* メインの容器ステージ */
+    .stage {
+      width: 100%;
+      max-width: 360px;
+      height: 380px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+    }
+
+    /* 1L マス */
+    .beaker {
+      position: relative;
+      width: 140px;
+      height: 280px;
+      border: 5px solid #0284c7;
+      border-top: none;
+      border-radius: 0 0 15px 15px;
+      background: rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+    }
+
+    /* 注がれる水の流れ */
+    .water-stream {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 0;
+      background: #38bdf8;
+      opacity: 0.8;
+      transition: height 0.1s ease;
+      z-index: 5;
+    }
+
+    /* 溜まる水 */
+    .water {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 10%; /* 初期値 0.1L = 10% */
+      background: #38bdf8;
+      transition: height 0.4s ease-in-out;
+    }
+
+    /* 10等分の目盛りと数字 */
+    .scale-container {
+      position: absolute;
+      top: 0;
+      right: -75px;
+      height: 280px;
+      width: 70px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-between;
+    }
+    .scale-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 0;
+    }
+    .line {
+      width: 15px;
+      height: 2px;
+      background: #0284c7;
+    }
+    .line.major {
+      width: 25px;
+      height: 4px;
+      background: #0369a1;
+    }
+    .scale-text {
+      font-size: 13px;
+      font-weight: bold;
+      color: #0369a1;
+    }
+
+    /* 数式表示 */
+    .formula-box {
+      margin-top: 15px;
+      background: #fff;
+      border: 3px solid #0284c7;
+      padding: 10px 25px;
+      border-radius: 15px;
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: bold;
+      color: #0284c7;
+      text-align: center;
+    }
+
+    /* 操作ボタン */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    }
+    .btn-add { background-color: #0284c7; }
+    .btn-sub { background-color: #f43f5e; }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+  </style>
+</head>
+<body>
+
+  <h1>しょうすう（みずの りょう）</h1>
+
+  <div class="stage">
+    <div class="water-stream" id="stream"></div>
+    <div class="beaker">
+      <div class="water" id="water"></div>
+    </div>
+    <div class="scale-container" id="scales"></div>
+  </div>
+
+  <div class="formula-box">
+    <span id="amount-text">0.1 L</span>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-sub" onclick="changeWater(-1)">0.1L へらす</button>
+    <button class="btn btn-add" onclick="changeWater(1)">0.1L いれる</button>
+  </div>
+
+  <script>
+    let currentUnits = 1; // 1 = 0.1L (1〜10)
+
+    // 目盛りの自動生成
+    function createScales() {
+      const container = document.getElementById('scales');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 10; i++) {
+        const div = document.createElement('div');
+        div.className = 'scale-line';
+        
+        const is1L = (i === 10);
+        div.innerHTML = `
+          <div class="line ${is1L ? 'major' : ''}"></div>
+          <span class="scale-text">${(i * 0.1).toFixed(1)}${is1L ? 'L (1L)' : ''}</span>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    // 水の量を変えるアニメーション処理
+    function changeWater(delta) {
+      const nextUnits = currentUnits + delta;
+      if (nextUnits < 1 || nextUnits > 10) return;
+
+      currentUnits = nextUnits;
+
+      // 水を注ぐストリーム演出（増やす時だけ）
+      if (delta > 0) {
+        const stream = document.getElementById('stream');
+        stream.style.height = '100%';
+        setTimeout(() => {
+          stream.style.height = '0';
+        }, 300);
+      }
+
+      // 水位の変更
+      const water = document.getElementById('water');
+      water.style.height = `${currentUnits * 10}%`;
+
+      // テキスト更新
+      const val = (currentUnits * 0.1).toFixed(1);
+      document.getElementById('amount-text').textContent = `${val} L`;
+    }
+
+    window.onload = () => {
+      createScales();
+      changeWater(0);
+    };
+  </script>
+</body>
+</html>
