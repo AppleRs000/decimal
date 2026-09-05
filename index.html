@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex,nofollow">
-  <title>しょうすう（水を入れる）たんけん</title>
+  <title>しょうすう（みずの りょう）</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,39 +20,50 @@
       flex-direction: column;
       align-items: center;
       margin: 0;
-      padding: 15px;
+      padding: 10px;
     }
     h1 {
-      font-size: clamp(20px, 4.5vw, 26px);
+      font-size: clamp(18px, 4.5vw, 24px);
       color: #0284c7;
-      margin: 5px 0 15px 0;
+      margin: 5px 0 10px 0;
     }
 
     /* メインの容器ステージ */
     .stage {
       width: 100%;
-      max-width: 360px;
-      height: 380px;
+      max-width: 340px;
+      height: 320px;
       background: #fff;
       border-radius: 20px;
-      padding: 20px;
+      padding: 15px;
       box-shadow: 0 6px 15px rgba(0,0,0,0.1);
       display: flex;
       justify-content: center;
-      align-items: flex-end;
+      align-items: center;
       position: relative;
+    }
+
+    /* ビーカーと目盛りのセット */
+    .beaker-wrapper {
+      position: relative;
+      width: 220px;
+      height: 260px;
+      display: flex;
     }
 
     /* 1L マス */
     .beaker {
-      position: relative;
-      width: 140px;
-      height: 280px;
+      position: absolute;
+      left: 20px;
+      bottom: 0;
+      width: 110px;
+      height: 250px;
       border: 5px solid #0284c7;
       border-top: none;
-      border-radius: 0 0 15px 15px;
-      background: rgba(255, 255, 255, 0.8);
-      overflow: hidden;
+      border-radius: 0 0 12px 12px;
+      background: rgba(255, 255, 255, 0.9);
+      overflow: hidden; /* 水が突き出ないようにマス内部でカット */
+      z-index: 2;
     }
 
     /* 注がれる水の流れ */
@@ -61,9 +72,9 @@
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 12px;
+      width: 8px;
       height: 0;
-      background: #38bdf8;
+      background: #0284c7;
       opacity: 0.8;
       transition: height 0.1s ease;
       z-index: 5;
@@ -75,18 +86,18 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 10%; /* 初期値 0.1L = 10% */
+      height: 10%;
       background: #38bdf8;
-      transition: height 0.4s ease-in-out;
+      transition: height 0.3s ease-in-out;
     }
 
     /* 10等分の目盛りと数字 */
     .scale-container {
       position: absolute;
-      top: 0;
-      right: -75px;
-      height: 280px;
-      width: 70px;
+      left: 135px; /* マスのすぐ右側に配置 */
+      bottom: 0;
+      height: 250px;
+      width: 80px;
       display: flex;
       flex-direction: column-reverse;
       justify-content: space-between;
@@ -94,33 +105,34 @@
     .scale-line {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       height: 0;
     }
     .line {
-      width: 15px;
+      width: 12px;
       height: 2px;
       background: #0284c7;
     }
     .line.major {
-      width: 25px;
-      height: 4px;
+      width: 18px;
+      height: 3px;
       background: #0369a1;
     }
     .scale-text {
       font-size: 13px;
       font-weight: bold;
       color: #0369a1;
+      white-space: nowrap;
     }
 
     /* 数式表示 */
     .formula-box {
-      margin-top: 15px;
+      margin-top: 12px;
       background: #fff;
       border: 3px solid #0284c7;
-      padding: 10px 25px;
+      padding: 8px 25px;
       border-radius: 15px;
-      font-size: clamp(22px, 5vw, 28px);
+      font-size: 24px;
       font-weight: bold;
       color: #0284c7;
       text-align: center;
@@ -130,13 +142,13 @@
     .controls {
       display: flex;
       gap: 10px;
-      margin-top: 15px;
+      margin-top: 12px;
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
     }
     .btn {
       flex: 1;
-      padding: 12px;
+      padding: 12px 5px;
       font-size: 15px;
       font-weight: bold;
       border: none;
@@ -155,11 +167,13 @@
   <h1>しょうすう（みずの りょう）</h1>
 
   <div class="stage">
-    <div class="water-stream" id="stream"></div>
-    <div class="beaker">
-      <div class="water" id="water"></div>
+    <div class="beaker-wrapper">
+      <div class="beaker">
+        <div class="water-stream" id="stream"></div>
+        <div class="water" id="water"></div>
+      </div>
+      <div class="scale-container" id="scales"></div>
     </div>
-    <div class="scale-container" id="scales"></div>
   </div>
 
   <div class="formula-box">
@@ -184,9 +198,11 @@
         div.className = 'scale-line';
         
         const is1L = (i === 10);
+        const valText = is1L ? '1.0L (1L)' : `${(i * 0.1).toFixed(1)}L`;
+        
         div.innerHTML = `
           <div class="line ${is1L ? 'major' : ''}"></div>
-          <span class="scale-text">${(i * 0.1).toFixed(1)}${is1L ? 'L (1L)' : ''}</span>
+          <span class="scale-text">${valText}</span>
         `;
         container.appendChild(div);
       }
@@ -199,13 +215,13 @@
 
       currentUnits = nextUnits;
 
-      // 水を注ぐストリーム演出（増やす時だけ）
+      // 水を注ぐストリーム演出（増やす時だけ・マスの中に収める）
       if (delta > 0) {
         const stream = document.getElementById('stream');
         stream.style.height = '100%';
         setTimeout(() => {
           stream.style.height = '0';
-        }, 300);
+        }, 200);
       }
 
       // 水位の変更
