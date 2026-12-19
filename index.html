@@ -1,247 +1,1200 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="robots" content="noindex,nofollow">
-  <title>しょうすう（みずの りょう）</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-    body {
-      font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
-      background-color: #e0f2fe;
-      color: #333;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 0;
-      padding: 10px;
-    }
-    h1 {
-      font-size: clamp(18px, 4.5vw, 24px);
-      color: #0284c7;
-      margin: 5px 0 10px 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小数マスター</title>
+<style>
+:root{
+  --font:"UD デジタル 教科書体 NK-R","UD デジタル 教科書体 N-R","UD Digital Kyokasho NK-R","UD Digital Kyokasho N-R","UDDigiKyokashoNK-R","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  --main:#1f6feb; --main-d:#1558bd; --accent:#ff8a3d; --bg:#f4f8ff; --ok:#1a9b4b; --ng:#d6342c; --line:#c9d6ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#222;font-size:18px;line-height:1.5}
+header.top{background:var(--main);color:#fff;padding:14px 16px;text-align:center}
+header.top h1{margin:0;font-size:26px;letter-spacing:.05em}
+header.top p{margin:2px 0 0;font-size:14px;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:20px;color:var(--main-d)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.row>label.lab{flex:0 0 9.5em;font-weight:bold}
+.row .ctl{flex:1 1 220px;min-width:0}
+select,input[type=number],input[type=text]{font-family:var(--font);font-size:20px;padding:8px 10px;border:2px solid #9db6dd;border-radius:10px;background:#fffbe8;width:100%}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 60px;font-family:var(--font);font-size:22px;font-weight:bold;padding:10px 0;border:2px solid #9db6dd;background:#fff;border-radius:12px;cursor:pointer;color:#345}
+.seg button.on{background:var(--main);border-color:var(--main-d);color:#fff}
+.note{font-size:15px;color:#555;margin:4px 0}
+.warn{color:#c0392b;font-weight:bold;font-size:17px;margin:6px 0}
+.hint{color:#b25a00;font-size:15px;margin:4px 0}
+.warn:empty,.hint:empty{display:none}
+.bigbtns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--font);font-size:22px;font-weight:bold;padding:14px 18px;border:none;border-radius:14px;cursor:pointer;color:#fff;background:var(--main);flex:1 1 220px;box-shadow:0 3px 0 var(--main-d)}
+.btn.orange{background:var(--accent);box-shadow:0 3px 0 #d96a1f}
+.btn.gray{background:#7b8794;box-shadow:0 3px 0 #5d6773}
+.btn.small{font-size:18px;padding:10px 14px;flex:0 0 auto}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.hidden{display:none!important}
+/* practice */
+.qbox{background:#fff;border:3px solid var(--main);border-radius:18px;padding:18px;text-align:center}
+.qno{font-size:18px;color:#666}
+.expr{font-size:44px;margin:14px 0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.tagnote{font-size:18px;color:#b25a00;margin-bottom:8px}
+.ansrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0;font-size:24px}
+.ansrow input{width:7.5em;font-size:28px;text-align:center}
+.mark{font-size:64px;font-weight:bold;line-height:1}
+.mark.ok{color:var(--ok)} .mark.ng{color:var(--ng)}
+.correct{font-size:24px;margin:8px 0}
+.progress{height:12px;background:#dbe6f7;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:var(--main);width:0}
+.score{font-size:34px;font-weight:bold;color:var(--main-d);text-align:center;margin:10px 0}
+.wronglist{font-size:20px}
+.wronglist div{padding:6px 0;border-bottom:1px dashed var(--line)}
+/* fraction */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .1em}
+.fr span:first-child{padding:0 .25em;border-bottom:.07em solid currentColor}
+.fr span:last-child{padding:0 .25em}
+/* print preview */
+#printView .toolbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--line);padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+#printView label.chk{font-size:17px}
+#sheetsWrap{padding:12px 0;background:#8896a8;overflow:auto}
+.sheet{box-sizing:border-box;width:190mm;height:276mm;background:#fff;margin:0 auto 14px;padding:0 1.2mm 0 .8mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;color:#000;font-family:var(--font)}
+.sheet:last-child{page-break-after:auto;break-after:auto;margin-bottom:0}
+.sheet .head{height:14mm;display:flex;align-items:flex-end;gap:6mm;border-bottom:0;padding-bottom:1mm}
+.sheet .head .ttl{font-size:6.2mm;font-weight:bold;white-space:nowrap}
+.sheet .head .nm{flex:1;display:flex;align-items:flex-end;gap:2mm;font-size:4.6mm}
+.sheet .head .nm i{display:block;flex:1;border-bottom:.3mm solid #000;height:5.5mm;max-width:60mm}
+.sheet .head .sc{font-size:4.6mm;white-space:nowrap}
+.sheet .nt{height:5mm;font-size:3.6mm;color:#222;white-space:nowrap;overflow:hidden}
+.pgrid{display:grid;gap:3mm 4mm;height:calc(100% - 19mm)}
+.pc{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.pc .qline{font-size:4.8mm;white-space:nowrap;min-height:6.5mm;display:flex;align-items:center;gap:1.6mm}
+.pc .frame{flex:1;border:.4mm solid #222;background-image:linear-gradient(#b9b9b9 .2mm,transparent .2mm),linear-gradient(90deg,#b9b9b9 .2mm,transparent .2mm);background-size:5mm 5mm;min-height:0}
+.no{display:inline-flex;align-items:center;justify-content:center;min-width:6mm;height:6mm;border:.3mm solid #000;border-radius:50%;font-size:3.8mm;padding:0 .8mm;flex:0 0 auto}
+.tg{font-size:3.4mm;color:#333}
+.pgrid.D .pc{justify-content:center}
+.pgrid.D .qline{font-size:7mm;min-height:14mm;gap:3mm}
+.pgrid.D .no{min-width:8mm;height:8mm;font-size:4.6mm}
+.pgrid.D .fr{font-size:7mm}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:11.5mm;gap:0 6mm;height:calc(100% - 14mm);align-content:start}
+.agrid .ac{display:flex;align-items:center;gap:2mm;font-size:4.6mm;white-space:nowrap;overflow:hidden}
+.agrid .fr{font-size:4.2mm}
+body.noans .sheet.ans{display:none}
+@media (max-width:600px){ .expr{font-size:34px} .row>label.lab{flex-basis:100%} }
 
-    /* メインの容器ステージ */
-    .stage {
-      width: 100%;
-      max-width: 340px;
-      height: 320px;
-      background: #fff;
-      border-radius: 20px;
-      padding: 15px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
-
-    /* ビーカーと目盛りのセット */
-    .beaker-wrapper {
-      position: relative;
-      width: 220px;
-      height: 250px;
-    }
-
-    /* 1L マス */
-    .beaker {
-      position: absolute;
-      left: 15px;
-      bottom: 0;
-      width: 110px;
-      height: 250px;
-      border: 5px solid #0284c7;
-      border-top: none;
-      border-radius: 0 0 12px 12px;
-      background: rgba(255, 255, 255, 0.9);
-      overflow: hidden;
-      z-index: 2;
-    }
-
-    /* 注がれる水の流れ */
-    .water-stream {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 0;
-      background: #0284c7;
-      opacity: 0.8;
-      transition: height 0.1s ease;
-      z-index: 5;
-    }
-
-    /* 溜まる水 */
-    .water {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 10%;
-      background: #38bdf8;
-      transition: height 0.3s ease-in-out;
-    }
-
-    /* 目盛りエリア */
-    .scale-container {
-      position: absolute;
-      left: 130px;
-      bottom: 0;
-      height: 250px;
-      width: 85px;
-    }
-
-    /* 各目盛りItemの位置調整 */
-    .scale-line {
-      position: absolute;
-      left: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transform: translateY(50%); /* 線と文字の中心を水位にぴったり合わせる */
-    }
-
-    .line {
-      width: 12px;
-      height: 2px;
-      background: #0284c7;
-    }
-    .line.major {
-      width: 18px;
-      height: 3px;
-      background: #0369a1;
-    }
-    .scale-text {
-      font-size: 13px;
-      font-weight: bold;
-      color: #0369a1;
-      white-space: nowrap;
-      line-height: 1;
-    }
-
-    /* 数式表示 */
-    .formula-box {
-      margin-top: 12px;
-      background: #fff;
-      border: 3px solid #0284c7;
-      padding: 8px 25px;
-      border-radius: 15px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #0284c7;
-      text-align: center;
-    }
-
-    /* 操作ボタン */
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-      width: 100%;
-      max-width: 340px;
-    }
-    .btn {
-      flex: 1;
-      padding: 12px 5px;
-      font-size: 15px;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      color: white;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.1);
-    }
-    .btn-add { background-color: #0284c7; }
-    .btn-sub { background-color: #f43f5e; }
-    .btn:active { transform: translateY(2px); box-shadow: none; }
-  </style>
+/* nav */
+nav#nav{display:flex;gap:8px;max-width:760px;margin:12px auto 0;padding:0 16px}
+nav#nav button{flex:1;font-family:var(--font);font-size:18px;font-weight:bold;padding:10px 6px;border:2px solid #9db6dd;background:#fff;border-radius:12px;cursor:pointer;color:#345}
+nav#nav button.on{background:var(--main);border-color:var(--main-d);color:#fff}
+/* hint & memo */
+.hintbox{margin:10px 0;text-align:left}
+.hl{background:#fff8dc;border:2px solid #f0d77a;border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;font-size:19px}
+.hl .hn{flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;background:#f0b400;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.85em}
+.memo{margin-top:14px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:left}
+.memo .mtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.memo .mtabs button,.memo .tool button{font-family:var(--font);font-size:16px;padding:6px 10px;border:2px solid #9db6dd;background:#fff;border-radius:10px;cursor:pointer}
+.memo button.on{background:var(--main);color:#fff;border-color:var(--main-d)}
+.memo .tool{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.memo .tool button[data-color]{width:34px;height:34px;border-radius:50%;padding:0}
+#memoCv{width:100%;height:240px;border:2px solid #b8c7df;border-radius:10px;touch-action:none;background-color:#fff;background-image:linear-gradient(#e3e9f4 1px,transparent 1px),linear-gradient(90deg,#e3e9f4 1px,transparent 1px);background-size:24px 24px;display:block}
+.mgr{display:flex;justify-content:center}
+.mgc{width:9.2%;max-width:44px;aspect-ratio:1/1;text-align:center;font-family:var(--font);font-size:22px;padding:0;border:1px solid #9db6dd;border-radius:0;background:#fff;margin:0;width:calc(100%/10)}
+.mgc:focus{outline:2px solid var(--accent);z-index:1}
+#memoGrid{max-width:440px;margin:0 auto}
+/* explain */
+.lcard{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font-family:var(--font);background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;position:relative}
+.lcard .lt{font-size:21px;font-weight:bold;color:var(--main-d)}
+.lcard .lp{font-size:16px;color:#555}
+.lcard .go{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:bold}
+.lcard:active{background:#eef4ff}
+.lesson{background:#fff;border:3px solid var(--main);border-radius:18px;padding:14px}
+.lesson .lpoint{background:#eef6ff;border-radius:10px;padding:6px 10px;font-size:16px;color:#345;margin-bottom:8px}
+#lsText{font-size:21px;min-height:4.6em;margin:6px 0}
+#lsText .ex{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:0 8px;font-size:16px;margin-bottom:4px}
+#lsText .note,.note{font-size:15px;color:#555}
+#lsVisual{min-height:230px;background:#fcfdff;border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:center;overflow-x:auto;flex-direction:column}
+.big2{font-size:1.5em;color:var(--ng)}
+.lctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lctl .btn{flex:1 1 120px;font-size:19px;padding:10px 8px}
+.lctl .btn:disabled{opacity:.4}
+.lbar{height:10px;background:#dbe6f7;border-radius:6px;overflow:hidden;margin:8px 0}
+.lbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.lstep{text-align:right;font-size:15px;color:#666}
+/* 筆算グリッド */
+.gr{display:grid;font-size:30px;line-height:1.45;justify-content:center}
+.gc{display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;position:relative;font-family:var(--font)}
+.gc.sg{color:#555}
+.gc.rule{border-top:3px solid #222;height:0;align-self:end}
+.gc.over{border-top:3px solid #222}
+.gc.rb{border-bottom:3px solid #222;align-self:stretch}
+.gc.brk{border-left:3px solid #222;border-top:3px solid #222;border-radius:6px 0 0 0;width:.35em;margin-left:.2em;height:100%}
+.gc.dt{font-weight:bold}
+.gc.red{color:var(--ng)}
+.gc.blue{color:#1a62d6}
+.gc.q{color:#1a62d6;font-weight:bold}
+.gc.ans{color:#222;font-weight:bold}
+.gc.pad{color:var(--ng);font-weight:bold}
+.gc.mk{font-size:.5em;color:var(--ng);font-weight:bold;align-self:end;justify-content:center}
+.gc.dotp{justify-content:flex-end;transform:translateX(.55em);font-weight:bold;z-index:2}
+.gc.hl{background:#fff1a8;border-radius:6px}
+.gc.strike{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--ng);opacity:.55}
+.pop{animation:pop .5s ease-out both}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.mv{font-size:36px;text-align:center;line-height:1.7}
+.mv.small{font-size:27px}
+.mv .red,.rnd .red,.arrow .red{color:var(--ng);font-weight:bold}
+.arrow{font-size:20px;color:#555;margin-top:8px;text-align:center}
+.cap{font-size:20px;margin-top:10px;color:#345;text-align:center}
+.pv{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.whole{width:130px;height:130px;background:#ffd8a8;border:3px solid #f08c00;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:bold}
+.whole.sm{width:96px;height:96px;font-size:40px}
+.tens{display:flex;gap:4px}
+.tens.wide{flex-wrap:wrap;max-width:360px;justify-content:center}
+.ten{display:block;width:24px;height:96px;background:#fff;border:3px solid #f08c00;border-radius:5px}
+.ten.on,.tens:not(.wide) .ten.pop{background:#ffd8a8}
+.plus{font-size:40px}
+.pvt{border-collapse:collapse;font-size:34px;text-align:center}
+.pvt th{font-size:17px;border:2px solid #9db6dd;background:#eef4ff;padding:6px 16px}
+.pvt td{border:2px solid #9db6dd;padding:8px 18px;font-weight:bold}
+.rnd{font-size:56px;text-align:center}
+.rnd.big3{font-size:40px}
+.rnd b{color:#1a62d6}
+.rnd u{text-decoration:none;color:var(--ng);border-bottom:4px solid var(--ng)}
+.brow{display:flex;align-items:center;gap:8px;width:100%;margin:5px 0}
+.blab{flex:0 0 5.8em;font-size:17px;text-align:right}
+.bar{flex:1;background:#eef2f9;border-radius:8px;height:34px}
+.bar i{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;height:100%;border-radius:8px;background:#6aa7ff;color:#fff;font-style:normal;font-weight:bold;width:var(--w);animation:grow .8s ease-out both}
+.brow.up .bar i{background:#ff8a3d}.brow.down .bar i{background:#2fa66a}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+@media (max-width:600px){ .gr{font-size:24px} .mv{font-size:26px} .mv.small{font-size:20px} .whole{width:96px;height:96px;font-size:40px} .ten{width:17px;height:72px} .rnd{font-size:40px} #lsText{font-size:18px} }
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html,body{background:#fff}
+  header.top,main>.screenonly,.toolbar,#setup,#practice,#result,#nav,#explain,#lesson{display:none!important}
+  main{max-width:none;padding:0;margin:0}
+  #printView{display:block!important}
+  #sheetsWrap{padding:0;background:#fff;overflow:visible;zoom:1!important}
+  .sheet{margin:0!important;box-shadow:none}
+  .sheet:last-child{page-break-after:auto}
+  body.noans .sheet.ans{display:none!important}
+}
+</style>
 </head>
 <body>
+<header class="top screenonly">
+  <h1>🍎 小数マスター</h1>
+  <p>小数の計算を プリントで・画面で れんしゅうしよう</p>
+</header>
+<nav id="nav" class="screenonly"><button id="navPrac" class="on">✏️ れんしゅう・プリント</button><button id="navExp">📖 解説（予習・復習）</button></nav>
 
-  <h1>しょうすう（みずの りょう）</h1>
+<main>
+<!-- ===== 設定 ===== -->
+<section id="setup" class="screenonly">
+  <div class="card">
+    <h2>① 学年をえらぶ</h2>
+    <div class="seg" id="gradeSeg">
+      <button data-g="3" class="on">3年</button><button data-g="4">4年</button><button data-g="5">5年</button><button data-g="6">6年</button>
+    </div>
+    <p class="note" id="gradeNote"></p>
+  </div>
 
-  <div class="stage">
-    <div class="beaker-wrapper">
-      <div class="beaker">
-        <div class="water-stream" id="stream"></div>
-        <div class="water" id="water"></div>
-      </div>
-      <div class="scale-container" id="scales"></div>
+  <div class="card">
+    <h2>② 計算のしかたをえらぶ</h2>
+    <div class="row"><label class="lab" for="op">計算の種類</label>
+      <div class="ctl"><select id="op">
+        <option value="1">たし算</option><option value="2">ひき算</option><option value="3" selected>たし算とひき算</option>
+        <option value="4">かけ算</option><option value="5">わり算</option><option value="6">ぜんぶ（学年に合わせて自動）</option>
+        <option value="7">小数と分数の混合</option></select></div></div>
+    <div class="row" id="rowForm"><label class="lab" for="form">かけ算・わり算の形</label>
+      <div class="ctl"><select id="form"><option value="1">学年おまかせ</option><option value="2">小数と整数（小数×整数、小数÷整数）</option><option value="3">小数どうし（小数×小数、小数÷小数）</option></select></div></div>
+    <div class="row" id="rowDigits"><label class="lab" for="digits">小数のけた数</label>
+      <div class="ctl"><select id="digits"><option value="0">学年おまかせ</option><option value="1">小数第1位まで</option><option value="2">小数第2位まで</option><option value="3">小数第3位まで</option></select></div></div>
+    <div class="row" id="rowDiv"><label class="lab" for="divk">わり算の種類</label>
+      <div class="ctl"><select id="divk"><option value="1">学年おまかせ</option><option value="2">わり切れる</option><option value="3">わり進む</option><option value="4">あまりあり</option><option value="5">商を四捨五入</option></select></div></div>
+    <div class="row" id="rowFrame"><label class="lab" for="frame">筆算わく（プリント）</label>
+      <div class="ctl"><select id="frame"><option value="1">あり</option><option value="0">なし</option></select></div></div>
+    <p class="warn" id="msgWarn"></p>
+    <p class="hint" id="msgHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>③ プリントにする？ 画面でやる？</h2>
+    <div class="row"><label class="lab" for="count">プリントの問題数</label>
+      <div class="ctl"><input type="number" id="count" min="1" max="200" value="20" inputmode="numeric"></div></div>
+    <p class="warn" id="pageWarn"></p>
+    <div class="bigbtns" style="margin-bottom:14px">
+      <button class="btn" id="btnPrint">🖨️ プリントをつくる</button>
+    </div>
+    <div class="row"><label class="lab" for="pcount">れんしゅうの問題数</label>
+      <div class="ctl"><select id="pcount"><option value="5">5問</option><option value="10" selected>10問</option><option value="20">20問</option></select></div></div>
+    <div class="row"><label class="lab" for="optHint">ヒント</label>
+      <div class="ctl"><select id="optHint"><option value="1" selected>あり（手順を 1行ずつ）</option><option value="0">なし</option></select></div></div>
+    <div class="row"><label class="lab" for="optMemo">メモ欄</label>
+      <div class="ctl"><select id="optMemo"><option value="1" selected>あり（じゆうに 書く・マス目）</option><option value="0">なし</option></select></div></div>
+    <div class="bigbtns">
+      <button class="btn orange" id="btnPractice">✏️ 画面でれんしゅう</button>
     </div>
   </div>
+</section>
 
-  <div class="formula-box">
-    <span id="amount-text">0.1 L</span>
+<!-- ===== プリント ===== -->
+<section id="printView" class="hidden">
+  <div class="toolbar">
+    <button class="btn small" id="btnDoPrint">🖨️ 印刷する</button>
+    <button class="btn small orange" id="btnRegen">🔄 もういちど つくる</button>
+    <button class="btn small gray" id="btnBack1">せっていに もどる</button>
+    <label class="chk"><input type="checkbox" id="chkAns" checked> こたえのページも印刷</label>
+    <span class="warn" id="pvWarn" style="margin:0"></span>
   </div>
+  <div id="sheetsWrap"></div>
+</section>
 
-  <div class="controls">
-    <button class="btn btn-sub" onclick="changeWater(-1)">0.1L へらす</button>
-    <button class="btn btn-add" onclick="changeWater(1)">0.1L いれる</button>
+<!-- ===== れんしゅう ===== -->
+<section id="practice" class="hidden screenonly">
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="qbox">
+    <div class="qno" id="qno"></div>
+    <div class="tagnote" id="qtag"></div>
+    <div class="expr" id="qexpr"></div>
+    <div id="qinputs"></div>
+    <div id="hintBox" class="hintbox"><button class="btn small" id="btnHint" style="width:100%">💡 ヒント</button><div id="qhints"></div></div>
+    <div id="qfeedback"></div>
+    <button class="btn small gray hidden" id="btnLessonLink">📖 この問題の 解説を 見る</button>
+    <div class="bigbtns" style="margin-top:12px">
+      <button class="btn" id="btnCheck">こたえあわせ</button>
+      <button class="btn orange hidden" id="btnNext">つぎへ ▶</button>
+    </div>
   </div>
+  <div id="memo" class="memo">
+    <div class="mtabs"><b>📝 メモ</b><button id="memoTabFree" class="on">✏️ じゆうに 書く</button><button id="memoTabGrid">🔢 マス目</button><button id="btnMemoClear" style="margin-left:auto">ぜんぶ 消す</button></div>
+    <div id="memoFree"><div class="tool" id="memoTools"><button data-color="#222" class="on" style="background:#222" aria-label="黒"></button><button data-color="#d6342c" style="background:#d6342c" aria-label="赤"></button><button data-color="#1a62d6" style="background:#1a62d6" aria-label="青"></button><button id="btnEraser">🧽 けしごむ</button></div>
+      <canvas id="memoCv"></canvas></div>
+    <div id="memoGridWrap" class="hidden"><p class="note" style="margin:0 0 6px">筆算の 数字を 1マスに 1つ 入れよう（小数点 . も 1マス）</p><div id="memoGrid"></div></div>
+  </div>
+  <p class="note" id="qscore" style="text-align:center"></p>
+  <div style="text-align:center"><button class="btn small gray" id="btnBack2">やめて せっていに もどる</button></div>
+</section>
 
-  <script>
-    let currentUnits = 1; // 1 = 0.1L (1〜10)
+<section id="result" class="hidden screenonly">
+  <div class="card">
+    <div class="score" id="resScore"></div>
+    <p style="text-align:center;font-size:22px" id="resMsg"></p>
+    <div class="wronglist" id="resWrong"></div>
+    <div class="bigbtns" style="margin-top:14px">
+      <button class="btn orange" id="btnAgain">もういちど</button>
+      <button class="btn" id="btnResExplain">📖 解説で ふくしゅう</button>
+      <button class="btn gray" id="btnBack3">せっていに もどる</button>
+    </div>
+  </div>
+</section>
 
-    // 目盛りの位置計算と表示
-    function createScales() {
-      const container = document.getElementById('scales');
-      container.innerHTML = '';
+<!-- ===== 解説 ===== -->
+<section id="explain" class="hidden screenonly">
+  <div class="card">
+    <h2>📖 解説（予習・復習）</h2>
+    <p class="note" id="exHint"></p>
+    <div class="seg" id="exGrade"><button data-g="3" class="on">3年</button><button data-g="4">4年</button><button data-g="5">5年</button><button data-g="6">6年</button></div>
+    <div id="exList"></div>
+  </div>
+</section>
+<section id="lesson" class="hidden screenonly">
+  <div class="lesson">
+    <h2 id="lsTitle" style="margin:0 0 6px;color:var(--main-d)"></h2>
+    <div class="lpoint" id="lsPoint"></div>
+    <div class="lbar"><i id="lsBar"></i></div><div class="lstep" id="lsStep"></div>
+    <div id="lsText"></div>
+    <div id="lsVisual"></div>
+    <div class="lctl">
+      <button class="btn gray" id="btnLsPrev">◀ もどる</button>
+      <button class="btn" id="btnLsNext">つぎへ ▶</button>
+      <button class="btn orange" id="btnLsAuto">▶▶ じどうで 見る</button>
+      <button class="btn gray" id="btnLsFirst">⟲ さいしょから</button>
+    </div>
+    <div id="lsEnd" class="lctl hidden"><button class="btn orange" id="btnLsPractice">✏️ この たんげんを れんしゅうする</button></div>
+    <div class="lctl"><button class="btn gray small" id="btnLsBack" style="flex:0 0 auto">← 一覧・もとの 画面へ</button></div>
+  </div>
+</section>
+</main>
 
-      for (let i = 1; i <= 10; i++) {
-        const div = document.createElement('div');
-        div.className = 'scale-line';
-        
-        // 各目盛りの高さをビーカーの水位（10%〜100%）と完全一致させる
-        div.style.bottom = `${i * 10}%`;
-
-        const is1L = (i === 10);
-        const valText = is1L ? '1.0L (1L)' : `${(i * 0.1).toFixed(1)}L`;
-        
-        div.innerHTML = `
-          <div class="line ${is1L ? 'major' : ''}"></div>
-          <span class="scale-text">${valText}</span>
-        `;
-        container.appendChild(div);
-      }
+<script>
+// ==LOGIC-START==
+const RI=(lo,hi)=>Math.floor(Math.random()*(hi-lo+1))+lo;
+const Pw=k=>Math.pow(10,k);
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b];}return a;};
+function termPlaces(num,den){
+  const g=gcd(num,den); if(g>1) den=den/g;
+  let e2=0,e5=0;
+  while(den%2===0){den/=2;e2++;}
+  while(den%5===0){den/=5;e5++;}
+  if(den!==1) return -1;
+  return Math.max(e2,e5);
+}
+function fmt(n,k){
+  if(k<=0) return String(n);
+  const ip=Math.floor(n/Pw(k)); let fp=String(n%Pw(k));
+  fp="0".repeat(k-fp.length)+fp; fp=fp.replace(/0+$/,"");
+  return fp.length?ip+"."+fp:String(ip);
+}
+function fixF(n,k){
+  let s=String(n); if(k<=0) return s;
+  if(s.length<=k) s="0".repeat(k-s.length+1)+s;
+  return s.slice(0,s.length-k)+"."+s.slice(s.length-k);
+}
+function rDec(k,maxIp,allowZeroIp){
+  const lo=allowZeroIp?1:Pw(k), hi=maxIp*Pw(k)+Pw(k)-1; let n;
+  do{n=RI(lo,hi);}while(n%10===0);
+  return n;
+}
+const autoDigits=g=>g<=3?1:RI(1,2);
+function pickKind(op,grade){
+  switch(op){
+    case 1:return 1; case 2:return 2; case 3:return RI(1,2); case 4:return 3; case 5:return 4;
+    case 6:return grade<=3?RI(1,2):RI(1,4);
+    default:return 5;
+  }
+}
+// problem: {a,aF,b,bF,op,tag,ans:{type,...}}  a,b: text; aF/bF: [num,den] or null
+function genAddSub(isSub,grade,dSet){
+  const d=dSet||autoDigits(grade);
+  const ip=grade===3?9:grade===4?20:30;
+  let k1,k2,a,b,kk,x,y;
+  do{
+    k1=d; k2=grade<=3?d:RI(1,d);
+    if(RI(0,1)===1){[k1,k2]=[k2,k1];}
+    a=rDec(k1,ip,false); b=rDec(k2,ip,true);
+    kk=Math.max(k1,k2);
+    x=a*Pw(kk-k1); y=b*Pw(kk-k2);
+    if(isSub&&x<y){[x,y]=[y,x];[a,b]=[b,a];[k1,k2]=[k2,k1];}
+  }while(isSub&&x===y);
+  const r=isSub?x-y:x+y;
+  return {a:fmt(a,k1),b:fmt(b,k2),op:isSub?"－":"＋",tag:0,ans:{type:"dec",v:fmt(r,kk)}};
+}
+function genMul(grade,dSet,form){
+  let d=dSet||autoDigits(grade); if(d>2) d=2;
+  let f=form; if(f===1) f=grade<=4?2:RI(2,3);
+  if(f===2){
+    const a=rDec(d,9,RI(0,3)===0), m=grade<=4?RI(2,9):RI(2,19);
+    return {a:fmt(a,d),b:String(m),op:"×",tag:0,ans:{type:"dec",v:fmt(a*m,d)}};
+  }
+  const k1=d,k2=RI(1,d), a=rDec(k1,9,false), b=rDec(k2,9,RI(0,2)===0);
+  return {a:fmt(a,k1),b:fmt(b,k2),op:"×",tag:0,ans:{type:"dec",v:fmt(a*b,k1+k2)}};
+}
+function genDiv(grade,dSet,form,dk){
+  let d=dSet||autoDigits(grade); if(d>2) d=2;
+  let f=form; if(f===1) f=grade<=4?2:RI(2,3);
+  let kind=dk; if(kind===1) kind=grade<=4?RI(2,3):RI(2,5);
+  if(kind===2){
+    if(f===2){
+      const m=RI(2,9); let qn,nn;
+      do{qn=rDec(d,9,true); nn=qn*m;}while(nn%10===0);
+      return {a:fmt(nn,d),b:String(m),op:"÷",tag:0,ans:{type:"dec",v:fmt(qn,d)}};
     }
-
-    // 水の量を変えるアニメーション処理
-    function changeWater(delta) {
-      const nextUnits = currentUnits + delta;
-      if (nextUnits < 1 || nextUnits > 10) return;
-
-      currentUnits = nextUnits;
-
-      // 注ぐ演出
-      if (delta > 0) {
-        const stream = document.getElementById('stream');
-        stream.style.height = '100%';
-        setTimeout(() => {
-          stream.style.height = '0';
-        }, 200);
+    const vn=rDec(1,3,true); let kq,qn,nn;
+    do{ if(RI(0,1)===0){kq=0;qn=RI(2,9);}else{kq=1;qn=rDec(1,9,false);} nn=vn*qn; }while(nn%10===0);
+    return {a:fmt(nn,1+kq),b:fmt(vn,1),op:"÷",tag:0,ans:{type:"dec",v:fmt(qn,kq)}};
+  }
+  if(kind===3){
+    const divs=[2,4,5,8], divs2=[2,4,5,8,25];
+    let tries=0,ok=false,m,npp,kp,kd,tt=0;
+    do{
+      tries++;
+      if(f===2){
+        m=divs[RI(0,3)]; kp=RI(0,1);
+        npp=kp===0?RI(1,30):rDec(1,9,true);
+      }else{
+        m=divs2[RI(0,4)]; kd=RI(1,2); npp=rDec(kd,9,false); kp=kd-1;
       }
-
-      // 水位の変更
-      const water = document.getElementById('water');
-      water.style.height = `${currentUnits * 10}%`;
-
-      // テキスト更新
-      const val = (currentUnits * 0.1).toFixed(1);
-      document.getElementById('amount-text').textContent = `${val} L`;
+      ok=false;
+      if(npp%m!==0){
+        for(let t=1;t<=3;t++){ if((npp*Pw(t))%m===0){ok=true;tt=t;break;} }
+      }
+      if(ok&&kp+tt>3) ok=false;
+    }while(!ok&&tries<1000);
+    if(!ok){f=2;npp=1;kp=0;m=4;tt=2;}
+    const qn=(npp*Pw(tt))/m;
+    const a=f===2?fmt(npp,kp):fmt(npp,kp+1), b=f===2?String(m):fmt(m,1);
+    return {a,b,op:"÷",tag:3,ans:{type:"dec",v:fmt(qn,kp+tt)}};
+  }
+  if(kind===4){
+    let m,npp,qq,rm,vn,kd,vs;
+    if(f===2){
+      m=RI(2,9);
+      do{npp=rDec(1,40,false); qq=Math.floor(npp/(m*10)); rm=npp-qq*m*10;}while(qq<1||rm===0||qq>99);
+      return {a:fmt(npp,1),b:String(m),op:"÷",tag:1,ans:{type:"rem",q:String(qq),r:fmt(rm,1)}};
     }
+    vn=RI(2,9); kd=RI(1,2); vs=vn*Pw(kd-1);
+    do{npp=rDec(kd,20,false); qq=Math.floor(npp/vs); rm=npp-qq*vs;}while(qq<1||rm===0||qq>99);
+    return {a:fmt(npp,kd),b:fmt(vn,1),op:"÷",tag:1,ans:{type:"rem",q:String(qq),r:fmt(rm,kd)}};
+  }
+  // 四捨五入
+  let m,npp,kd,kp,q2,ok;
+  do{
+    m=RI(3,9);
+    if(f===2){kd=1;npp=rDec(1,30,false);kp=1;}
+    else{kd=RI(1,2);npp=rDec(kd,20,false);kp=kd-1;}
+    q2=Math.floor((npp*100)/(m*Pw(kp)));
+    ok=((npp*100)%(m*Pw(kp))!==0);
+  }while(!ok);
+  let qq=Math.floor(q2/10); if(q2%10>=5) qq++;
+  const a=f===2?fmt(npp,1):fmt(npp,kd), b=f===2?String(m):fmt(m,1);
+  return {a,b,op:"÷",tag:2,ans:{type:"round",v:fixF(qq,1)}};
+}
+function genMix(){
+  const qs=[2,4,5,8];
+  let n10,q,p,opx,fracFirst,okk,rn,rd,tp,tries=0;
+  do{
+    tries++;
+    n10=rDec(1,5,true); q=qs[RI(0,3)]; p=RI(1,q-1); opx=RI(1,4); fracFirst=RI(0,1)===0; okk=false;
+    if(gcd(p,q)===1){
+      if(opx===1){rn=n10*q+p*10;rd=10*q;}
+      else if(opx===2){rn=fracFirst?p*10-n10*q:n10*q-p*10;rd=10*q;}
+      else if(opx===3){rn=n10*p;rd=10*q;}
+      else if(fracFirst){rn=10*p;rd=q*n10;}
+      else{rn=n10*q;rd=10*p;}
+      if(rn>0){const g=gcd(rn,rd);rn/=g;rd/=g;tp=termPlaces(rn,rd);if(tp>=0&&tp<=3)okk=true;}
+    }
+  }while(!okk&&tries<2000);
+  if(!okk){n10=5;p=1;q=4;opx=1;fracFirst=false;rn=3;rd=4;tp=2;}
+  const dec=fmt(n10,1), fr=[p,q];
+  const sym=["","＋","－","×","÷"][opx];
+  const qd=(rn*Pw(tp))/rd;
+  return {a:fracFirst?null:dec, aF:fracFirst?fr:null, b:fracFirst?dec:null, bF:fracFirst?null:fr,
+          op:sym, tag:0, ans:{type:"mix",v:fmt(qd,tp),n:rn,d:rd}};
+}
+function generate(s){
+  // s: {grade,op,form,digits,divk,count}
+  const out=[];
+  for(let i=0;i<s.count;i++){
+    const kind=pickKind(s.op,s.grade); let p;
+    if(kind===1) p=genAddSub(false,s.grade,s.digits);
+    else if(kind===2) p=genAddSub(true,s.grade,s.digits);
+    else if(kind===3) p=genMul(s.grade,s.digits,s.form);
+    else if(kind===4) p=genDiv(s.grade,s.digits,s.form,s.divk);
+    else p=genMix();
+    p.aF=p.aF||null; p.bF=p.bF||null;
+    out.push(p);
+  }
+  return out;
+}
+function layoutOf(s){
+  if(!s.frame||s.op===7) return "D";
+  if(s.op<=3||(s.op===6&&s.grade===3)) return "A";
+  if(s.op===4) return "B";
+  return "C";
+}
+const CAP={A:20,B:12,C:9,D:20}, LAYOUT={A:[4,5],B:[3,4],C:[3,3],D:[2,10]};
+const toHalf=t=>String(t).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[．。]/g,".").replace(/[／]/g,"/").replace(/[\s　]/g,"");
+function parseVal(t){
+  t=toHalf(t); if(!t) return NaN;
+  if(t.includes("/")){const m=t.match(/^(\d+)\/(\d+)$/); return m&&+m[2]?(+m[1])/(+m[2]):NaN;}
+  return /^(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):NaN;
+}
+const same=(x,y)=>Math.abs(x-y)<1e-9;
+function judge(p,inp){
+  const A=p.ans;
+  if(A.type==="rem"){
+    const q=parseVal(inp.q), r=parseVal(inp.r);
+    return same(q,Number(A.q))&&same(r,Number(A.r));
+  }
+  const v=parseVal(inp.v);
+  if(A.type==="mix") return same(v,A.n/A.d);
+  return same(v,Number(A.v));
+}
+function ansText(p){
+  const A=p.ans;
+  if(A.type==="rem") return A.q+" あまり "+A.r;
+  if(A.type==="round") return "約 "+A.v;
+  return A.v;
+}
+// ==LOGIC-END==
 
-    window.onload = () => {
-      createScales();
-      changeWater(0);
-    };
-  </script>
+/* ---------- 表示用 ---------- */
+const $=id=>document.getElementById(id);
+const frHTML=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const operandHTML=(t,f)=>f?frHTML(f[0],f[1]):`<span>${t}</span>`;
+function exprHTML(p){return operandHTML(p.a,p.aF)+`<span>${p.op}</span>`+operandHTML(p.b,p.bF);}
+const TAGS=["","（あまり）","（四捨五入）","（わり進む）"];
+const NOTES={1:"（あまり）…商は一の位まで求めて、あまりも書きましょう。",2:"（四捨五入）…商は四捨五入して、小数第一位まで求めましょう。",3:"（わり進む）…わり切れるまで計算しましょう。"};
+const VIEWS=["setup","printView","practice","result","explain","lesson"];
+let curView="setup", lessonBack="explain";
+function show(v){
+  curView=v;
+  VIEWS.forEach(id=>$(id).classList.toggle("hidden",id!==v));
+  $("nav").classList.toggle("hidden",!(v==="setup"||v==="explain"));
+  $("navPrac").classList.toggle("on",v==="setup");
+  $("navExp").classList.toggle("on",v==="explain");
+  stopAuto(); window.scrollTo(0,0);
+}
+
+let cur={grade:3};
+function setGrade(g){
+  cur.grade=g;
+  document.querySelectorAll("#gradeSeg button").forEach(x=>x.classList.toggle("on",+x.dataset.g===g));
+}
+function readSettings(){
+  return {grade:cur.grade,op:+$("op").value,form:+$("form").value,digits:+$("digits").value,divk:+$("divk").value,
+          frame:$("frame").value==="1",count:Math.max(1,Math.min(200,parseInt($("count").value)||0))};
+}
+function updateSetup(){
+  const s=readSettings(), op=s.op;
+  $("rowForm").classList.toggle("hidden",!(op===4||op===5||op===6));
+  $("rowDiv").classList.toggle("hidden",!(op===5||op===6));
+  $("rowDigits").classList.toggle("hidden",op===7);
+  $("rowFrame").classList.toggle("hidden",op===7);
+  const gn={3:"3年：小数のたし算・ひき算",4:"4年：小数×整数・小数÷整数",5:"5年：小数×小数・小数÷小数（あまり・四捨五入も）",6:"6年：小数と分数の混合計算"}[s.grade];
+  $("gradeNote").textContent="学年の目安　"+gn;
+  let h="";
+  if(s.grade===3&&(op===4||op===5||op===7)) h="※3年生ではたし算・ひき算を習います（このまま作ることもできます）";
+  else if(op===7&&s.grade<6) h="※小数と分数の混合は6年生の内容です（このまま作ることもできます）";
+  else if(op===7) h="※小数と分数の混合は、筆算わくなしで作ります";
+  else if(s.grade<5&&(s.divk===4||s.divk===5)&&(op===5||op===6)) h="※あまりあり・四捨五入は5年生の内容です（このまま作ることもできます）";
+  $("msgHint").textContent=h;
+  const cap=CAP[layoutOf(s)], pages=Math.ceil(s.count/cap);
+  $("msgWarn").textContent="";
+  $("pageWarn").textContent=pages>1?`⚠ 問題数が多いので、問題が${pages}枚になります（1枚に${cap}問まで）`:`問題は1枚に入ります（1枚に${cap}問まで）`;
+  $("pageWarn").style.color=pages>1?"#c0392b":"#2a7a46";
+}
+
+/* ---------- プリント ---------- */
+function circ(n){return `<span class="no">${n}</span>`;}
+function buildSheets(s,probs){
+  const lay=layoutOf(s), [cols,rows]=LAYOUT[lay], cap=CAP[lay], pages=Math.ceil(probs.length/cap);
+  const used=new Set(probs.map(p=>p.tag)); const note=[1,2,3].filter(t=>used.has(t)).map(t=>NOTES[t]).join("　");
+  let html="";
+  for(let pg=0;pg<pages;pg++){
+    const part=probs.slice(pg*cap,(pg+1)*cap);
+    let cells="";
+    part.forEach((p,i)=>{
+      const no=pg*cap+i+1;
+      const q=`${circ(no)}${exprHTML(p)}<span>＝</span>${p.tag&&lay!=="D"?`<span class="tg">${TAGS[p.tag]}</span>`:""}`;
+      cells+=`<div class="pc"><div class="qline">${q}</div>${lay==="D"?"":'<div class="frame"></div>'}</div>`;
+    });
+    html+=`<div class="sheet"><div class="head"><div class="ttl">小数の計算　${s.grade}年</div><div class="nm">名前<i></i></div><div class="sc">　　　問中　　　問</div></div>
+      <div class="nt">${note}</div>
+      <div class="pgrid ${lay}" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells}</div></div>`;
+  }
+  const apages=Math.ceil(probs.length/40);
+  for(let pg=0;pg<apages;pg++){
+    let cells="";
+    probs.slice(pg*40,(pg+1)*40).forEach((p,i)=>{
+      const no=pg*40+i+1;
+      let a=p.ans.type==="mix"?`${p.ans.v}${p.ans.d>1?`（＝${frHTML(p.ans.n,p.ans.d)}）`:""}`:ansText(p);
+      cells+=`<div class="ac">${circ(no)}${exprHTML(p)}<span>＝</span><span>${a}</span></div>`;
+    });
+    html+=`<div class="sheet ans"><div class="head"><div class="ttl">こたえ　小数の計算　${s.grade}年</div></div><div class="nt"></div><div class="agrid">${cells}</div></div>`;
+  }
+  return html;
+}
+function makePrint(){
+  const s=readSettings();
+  const probs=generate(s);
+  $("sheetsWrap").innerHTML=buildSheets(s,probs);
+  const cap=CAP[layoutOf(s)], pages=Math.ceil(s.count/cap);
+  $("pvWarn").textContent=pages>1?`⚠ 問題が${pages}枚になります`:"";
+  show("printView"); fitPreview();
+}
+function fitPreview(){
+  const w=$("sheetsWrap"); const avail=Math.min(window.innerWidth,1000)-8;
+  const need=190/25.4*96+16;
+  w.style.zoom=Math.min(1,avail/need);
+}
+window.addEventListener("resize",()=>{if(curView==="printView")fitPreview();});
+
+/* ========== ヒント用の小さな道具 ========== */
+const places=s=>String(s).includes(".")?String(s).split(".")[1].length:0;
+const toInt=s=>Number(String(s).replace(".",""));
+function padTo(s,k){s=String(s);let p=places(s);if(p>=k)return s;if(p===0)s+=".";return s+"0".repeat(k-p);}
+function shiftRight(s,k){ // 小数点を右へk けた
+  const ka=places(s), n=toInt(s);
+  return k>=ka?String(n*Pw(k-ka)):fmt(n,ka-k);
+}
+function opWord(sym){return {"＋":"たし算","－":"ひき算","×":"かけ算","÷":"わり算"}[sym];}
+function hintSteps(p){
+  const H=[], a=p.a, b=p.b, sym=p.op;
+  if(p.ans.type==="mix"){
+    const f=p.aF||p.bF, dec=p.aF?p.b:p.a, tp=termPlaces(f[0],f[1]);
+    const fd=fmt((f[0]*Pw(tp))/f[1],tp);
+    H.push(`分数 ${frHTML(f[0],f[1])} を 小数に 直そう。 ${f[0]} ÷ ${f[1]} ＝ <b>${fd}</b>`);
+    const l=p.aF?fd:dec, r=p.aF?dec:fd;
+    H.push(`小数どうしの 計算に なおすよ：<b>${l} ${sym} ${r}</b>`);
+    H.push(sym==="＋"||sym==="－"?"小数点を そろえて、筆算で 計算しよう":"小数の "+opWord(sym)+" の しかたで 計算しよう");
+    H.push(`答えは 小数で 書いても、分数に 直して 書いても OK`);
+    return H;
+  }
+  const ka=places(a), kb=places(b);
+  if(sym==="＋"||sym==="－"){
+    const kk=Math.max(ka,kb);
+    H.push("小数点を たてに そろえて 筆算に 書こう");
+    if(ka!==kb) H.push(`けた数が ちがうので 0 を おぎなって <b>${padTo(a,kk)} ${sym} ${padTo(b,kk)}</b> と 考えよう`);
+    H.push(sym==="＋"?"右の 位から じゅんに たそう。 10に なったら 左の 位へ くり上げる":"右の 位から じゅんに ひこう。 ひけない ときは となりの 位から 1 かりてくる");
+    H.push(`答えの 小数点は 上の 小数点の まっすぐ 下に 打とう`);
+    const A=toInt(a)*Pw(kk-ka), B=toInt(b)*Pw(kk-kb), raw=fixF(sym==="＋"?A+B:A-B,kk);
+    if(raw!==p.ans.v) H.push(`答えの おわりの 0 は 消そう（${raw} → ${p.ans.v}）`);
+    return H;
+  }
+  if(sym==="×"){
+    const an=toInt(a), bn=toInt(b), k=ka+kb, tot=an*bn;
+    H.push(`小数点が ないものと 考えて、整数の かけ算 <b>${an} × ${bn}</b> を しよう`);
+    H.push(`${an} × ${bn} ＝ <b>${tot}</b>`);
+    H.push(kb===0?`${a} は 小数点の 右が ${ka}けた、${b} は 整数。 だから 積も 右から <b>${k}けた</b> に 小数点`:`${a} は ${ka}けた、${b} は ${kb}けた。 あわせて <b>${k}けた</b> ぶん 小数点を 左へ`);
+    H.push(String(tot).length<=k?`右から ${k}けた に 小数点を 打つ。 けたが たりない ところは 0 を おぎなおう`:`積の 右から ${k}けた の ところに 小数点を 打とう`);
+    const raw=fixF(tot,k); if(raw!==p.ans.v) H.push(`答えの おわりの 0 は 消そう（${raw} → ${p.ans.v}）`);
+    return H;
+  }
+  // ÷
+  let dv=a, dd=toInt(b);
+  if(kb>0){
+    dv=shiftRight(a,kb);
+    H.push(`わる数 ${b} を 整数に するために、小数点を 右へ <b>${kb}けた</b> うごかして <b>${dd}</b> に しよう`);
+    H.push(`わられる数 ${a} も 同じだけ 右へ うごかして <b>${dv}</b>（けたが たりない ときは 0 を おぎなう）`);
+    H.push(`<b>${dv} ÷ ${dd}</b> を 計算しよう。 商の 小数点は うごかした後の 小数点の 真上`);
+  }else{
+    H.push(`わられる数 ${a} の 小数点の <b>真上</b> に、商の 小数点を 打とう`);
+    H.push(`小数点を ないものと 考えて、整数の わり算と 同じように 計算しよう`);
+  }
+  if(p.tag===1) H.push(kb>0?`商は 一の位まで。 あまりの 小数点は <b>うごかす前</b> の 小数点の 位置に そろえよう`:`商は 一の位まで。 あまりの 小数点は わられる数の 小数点に そろえよう`);
+  else if(p.tag===2) H.push(`商を 小数第2位まで 求めて、その 位を <b>四捨五入</b> して 小数第1位に しよう`);
+  else if(p.tag===3) H.push(`あまりが でたら 0 を つけたして、わり切れるまで わり続けよう`);
+  else H.push(`あまりが 0 に なるまで 計算しよう`);
+  return H;
+}
+function lessonFor(p){
+  const ka=places(p.a||""), kb=places(p.b||"");
+  if(p.ans.type==="mix") return "L6-3";
+  if(p.op==="＋") return cur.grade>=4&&Math.max(ka,kb)>=2?"L4-1":"L3-2";
+  if(p.op==="－") return cur.grade>=4&&Math.max(ka,kb)>=2?"L4-1":"L3-3";
+  if(p.op==="×") return kb===0?"L4-2":"L5-1";
+  if(p.tag===1) return "L5-3";
+  if(p.tag===2) return "L5-4";
+  if(kb>0) return "L5-2";
+  return p.tag===3?"L4-4":"L4-3";
+}
+
+/* ========== れんしゅう ========== */
+let P={probs:[],i:0,ok:0,wrong:[],done:false,settings:null,hints:[],hi:0};
+function startPractice(){
+  const s=readSettings(); s.count=+$("pcount").value; P={probs:generate(s),i:0,ok:0,wrong:[],done:false,settings:s,hints:[],hi:0};
+  P.useHint=$("optHint").value==="1"; P.useMemo=$("optMemo").value==="1";
+  show("practice"); showQ();
+}
+function showQ(){
+  const p=P.probs[P.i]; P.done=false;
+  $("pbar").style.width=(P.i/P.probs.length*100)+"%";
+  $("qno").textContent=`${P.i+1}問め（全${P.probs.length}問）`;
+  $("qtag").textContent=p.tag?({1:"商は一の位まで求めて、あまりも書こう",2:"商は四捨五入して、小数第一位まで求めよう",3:"わり切れるまで計算しよう"})[p.tag]:"";
+  $("qexpr").innerHTML=exprHTML(p)+"<span>＝</span>";
+  let inp="";
+  if(p.ans.type==="rem") inp=`<div class="ansrow">商 <input id="in1" type="text" inputmode="numeric" autocomplete="off"> あまり <input id="in2" type="text" inputmode="decimal" autocomplete="off"></div>`;
+  else if(p.ans.type==="round") inp=`<div class="ansrow">約 <input id="in1" type="text" inputmode="decimal" autocomplete="off"></div>`;
+  else if(p.ans.type==="mix") inp=`<div class="ansrow"><input id="in1" type="text" inputmode="decimal" autocomplete="off"></div><div class="note">小数で答えよう（分数は 3/4 のように入れてもOK）</div>`;
+  else inp=`<div class="ansrow"><input id="in1" type="text" inputmode="decimal" autocomplete="off"></div>`;
+  $("qinputs").innerHTML=inp; $("qfeedback").innerHTML="";
+  $("btnCheck").classList.remove("hidden"); $("btnNext").classList.add("hidden");
+  $("qscore").textContent=`ここまで ${P.ok}問 せいかい`;
+  // ヒント
+  P.hints=hintSteps(p); P.hi=0; $("qhints").innerHTML="";
+  $("hintBox").classList.toggle("hidden",!P.useHint); updateHintBtn();
+  // 解説リンク・メモ
+  $("btnLessonLink").classList.add("hidden");
+  $("memo").classList.toggle("hidden",!P.useMemo);
+  if(P.useMemo){ memoClear(); setTimeout(memoResize,0); }
+  const f=$("in1"); if(f) f.focus({preventScroll:true});
+}
+function updateHintBtn(){
+  const b=$("btnHint"), n=P.hints.length;
+  b.textContent=P.hi>=n?"💡 ヒントは ここまで":`💡 ヒント（${P.hi}/${n}）`;
+  b.disabled=P.hi>=n||P.done;
+}
+function showHint(){
+  if(P.hi>=P.hints.length) return;
+  P.hi++;
+  $("qhints").innerHTML=P.hints.slice(0,P.hi).map((h,i)=>`<div class="hl ${i===P.hi-1?"pop":""}"><span class="hn">${i+1}</span><span>${h}</span></div>`).join("");
+  updateHintBtn();
+}
+function checkQ(){
+  if(P.done) return;
+  const p=P.probs[P.i];
+  const inp=p.ans.type==="rem"?{q:$("in1").value,r:$("in2").value}:{v:$("in1").value};
+  const empty=p.ans.type==="rem"?(!inp.q.trim()||!inp.r.trim()):!inp.v.trim();
+  if(empty){$("qfeedback").innerHTML=`<div class="correct">こたえを いれてね</div>`;return;}
+  const ok=judge(p,inp); P.done=true;
+  if(ok) P.ok++; else P.wrong.push({p,inp});
+  $("qfeedback").innerHTML=ok?`<div class="mark ok">⭕</div><div class="correct">せいかい！</div>`
+    :`<div class="mark ng">❌</div><div class="correct">正しい答え： <b>${ansText(p)}</b></div>`;
+  document.querySelectorAll("#qinputs input").forEach(e=>e.disabled=true);
+  $("qscore").textContent=`ここまで ${P.ok}問 せいかい`;
+  $("btnCheck").classList.add("hidden"); $("btnNext").classList.remove("hidden");
+  $("btnNext").textContent=P.i+1>=P.probs.length?"けっかを見る ▶":"つぎへ ▶"; $("btnNext").focus({preventScroll:true});
+  $("btnLessonLink").classList.remove("hidden"); updateHintBtn();
+}
+function nextQ(){
+  P.i++;
+  if(P.i>=P.probs.length){showResult();return;}
+  showQ();
+}
+function showResult(){
+  show("result");
+  const n=P.probs.length;
+  $("resScore").textContent=`${n}問中 ${P.ok}問 せいかい！`;
+  $("resMsg").textContent=P.ok===n?"🎉 ぜんぶ せいかい！ すごい！":P.ok>=n*0.8?"👏 よくできました！":"💪 まちがえた問題を見なおそう";
+  $("resWrong").innerHTML=P.wrong.length?"<b>まちがえた問題</b>"+P.wrong.map(w=>`<div>${exprHTML(w.p)} ＝ <b>${ansText(w.p)}</b></div>`).join("")+`<p class="note">解説ページで ふくしゅうしよう →</p>`:"";
+}
+function toSetup(){ show("setup"); updateSetup(); }
+
+/* ========== メモ（自由に書く／マス目） ========== */
+const MG_ROWS=5, MG_COLS=10;
+let memo={color:"#222",erase:false,drawing:false,last:null};
+function memoInitGrid(){
+  let h="";
+  for(let r=0;r<MG_ROWS;r++){h+="<div class='mgr'>";for(let c=0;c<MG_COLS;c++)h+=`<input class="mgc" data-r="${r}" data-c="${c}" maxlength="1" inputmode="decimal" autocomplete="off">`;h+="</div>";}
+  $("memoGrid").innerHTML=h;
+  $("memoGrid").addEventListener("input",e=>{
+    const t=e.target; if(!t.classList.contains("mgc")) return;
+    if(t.value){ const n=t.nextElementSibling; if(n) n.focus(); }
+  });
+  $("memoGrid").addEventListener("keydown",e=>{
+    const t=e.target; if(!t.classList.contains("mgc")) return;
+    const r=+t.dataset.r, c=+t.dataset.c; let nr=r,nc=c;
+    if(e.key==="ArrowRight")nc++; else if(e.key==="ArrowLeft")nc--; else if(e.key==="ArrowDown")nr++; else if(e.key==="ArrowUp")nr--;
+    else if(e.key==="Backspace"&&!t.value){nc--;} else return;
+    e.preventDefault();
+    const n=document.querySelector(`.mgc[data-r="${nr}"][data-c="${nc}"]`); if(n) n.focus();
+  });
+}
+function memoResize(){
+  const cv=$("memoCv"), w=cv.clientWidth||300, h=cv.clientHeight||240, d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+  const ctx=cv.getContext("2d"); ctx.setTransform(d,0,0,d,0,0); ctx.lineCap="round"; ctx.lineJoin="round";
+}
+function memoClear(){
+  const cv=$("memoCv"); cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
+  document.querySelectorAll(".mgc").forEach(i=>{i.value="";});
+}
+function memoPos(e){const r=$("memoCv").getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function memoInit(){
+  memoInitGrid();
+  const cv=$("memoCv");
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();memoResize();cv.setPointerCapture(e.pointerId);memo.drawing=true;memo.last=memoPos(e);memoStroke(memo.last,memo.last);});
+  cv.addEventListener("pointermove",e=>{if(!memo.drawing)return;const p=memoPos(e);memoStroke(memo.last,p);memo.last=p;});
+  const end=()=>{memo.drawing=false;};
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  document.querySelectorAll("#memoTools [data-color]").forEach(b=>b.addEventListener("click",()=>{memo.color=b.dataset.color;memo.erase=false;memoToolUI();}));
+  $("btnEraser").addEventListener("click",()=>{memo.erase=true;memoToolUI();});
+  $("btnMemoClear").addEventListener("click",memoClear);
+  $("memoTabFree").addEventListener("click",()=>memoTab("free"));
+  $("memoTabGrid").addEventListener("click",()=>memoTab("grid"));
+  memoToolUI();
+}
+function memoToolUI(){
+  document.querySelectorAll("#memoTools [data-color]").forEach(b=>b.classList.toggle("on",!memo.erase&&b.dataset.color===memo.color));
+  $("btnEraser").classList.toggle("on",memo.erase);
+}
+function memoStroke(a,b){
+  const ctx=$("memoCv").getContext("2d");
+  ctx.globalCompositeOperation=memo.erase?"destination-out":"source-over";
+  ctx.strokeStyle=memo.color; ctx.lineWidth=memo.erase?22:3.2;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x+0.01,b.y+0.01); ctx.stroke();
+}
+function memoTab(t){
+  $("memoFree").classList.toggle("hidden",t!=="free"); $("memoGridWrap").classList.toggle("hidden",t!=="grid");
+  $("memoTabFree").classList.toggle("on",t==="free"); $("memoTabGrid").classList.toggle("on",t==="grid");
+  if(t==="free") setTimeout(memoResize,0);
+}
+
+/* ========== 解説（予習・復習）：しくみ ========== */
+const C=(r,c,ch,at,k,x)=>Object.assign({r,c,ch,at,k:k||"",span:1},x||{});
+function gridHTML(cells,cur,cols,rows){
+  let h=`<div class="gr" style="grid-template-columns:repeat(${cols},1.15em);grid-template-rows:repeat(${rows},1.45em)">`;
+  for(const c of cells){
+    if(c.at>cur) continue;
+    if(c.until!==undefined&&cur>=c.until) continue;
+    let k="gc "+c.k;
+    if(c.at===cur) k+=" pop";
+    if(c.st!==undefined&&cur>=c.st) k+=" strike";
+    if(c.hl&&cur>=c.hl[0]&&cur<c.hl[1]) k+=" hl";
+    h+=`<span class="${k}" style="grid-row:${c.r};grid-column:${c.c} / span ${c.span}">${c.ch}</span>`;
+  }
+  return h+"</div>";
+}
+const placeName=(j,kk)=>j<kk?`小数第${kk-j}位`:["一の位","十の位","百の位","千の位"][j-kk];
+function mkScenes(texts,cells,cols,rows){return texts.map((t,i)=>({t,v:()=>gridHTML(cells,i,cols,rows)}));}
+
+/* --- たし算・ひき算の筆算 --- */
+function sceneAddSub(aS,bS,op){
+  const ka=places(aS),kb=places(bS),kk=Math.max(ka,kb);
+  const A=toInt(aS)*Pw(kk-ka), B=toInt(bS)*Pw(kk-kb);
+  const R=op==="+"?A+B:A-B;
+  const lenInt=n=>String(Math.floor(n/Pw(kk))).length;
+  const W=Math.max(lenInt(A),lenInt(B),lenInt(R),1);
+  const cols=1+W+1+kk, rows=5;
+  const colOf=j=>j<kk?W+3+(kk-1-j):W+1-(j-kk);
+  const dg=(N,j)=>Math.floor(N/Pw(j))%10;
+  const real=(N,k0,j)=>j<kk?(j>=kk-k0):(j===kk||Math.floor(N/Pw(j))>0);
+  const cells=[], texts=[];
+  // scene 0
+  cells.push(C(3,1,op==="+"?"＋":"－",0,"sg"));
+  cells.push(C(4,1,"",0,"rule",{span:cols}));
+  for(let j=0;j<kk+W;j++){
+    if(real(A,ka,j)) cells.push(C(2,colOf(j),dg(A,j),0));
+    if(real(B,kb,j)) cells.push(C(3,colOf(j),dg(B,j),0));
+  }
+  cells.push(C(2,W+2,".",0,"dt")); cells.push(C(3,W+2,".",0,"dt")); // 小数点をそろえる
+  texts.push(`${aS} ${op==="+"?"＋":"－"} ${bS} を 筆算で 計算しよう。<br>まず <b>小数点を たてに そろえて</b> 書きます。`);
+  let sc=1;
+  if(ka!==kb){
+    const big=ka<kb?aS:bS, small=ka<kb?bS:aS;
+    for(let j=0;j<kk;j++){
+      if(!real(A,ka,j)) cells.push(C(2,colOf(j),0,sc,"pad"));
+      if(!real(B,kb,j)) cells.push(C(3,colOf(j),0,sc,"pad"));
+    }
+    texts.push(`けた数が ちがうときは、<b>0 を おぎなって</b> けた数を そろえます。<br>（${ka<kb?aS:bS} → ${padTo(ka<kb?aS:bS,kk)}）`);
+    sc++;
+  }
+  let carry=0; const ansCells={}; const top=kk+W-1;
+  for(let j=0;j<=top;j++){
+    if(j===kk){ // 小数点
+      cells.push(C(5,W+2,".",sc,"dt red"));
+      texts.push("ここで 答えの <b>小数点</b> を 打ちます。 上の 小数点の まっすぐ 下です。"); sc++;
+    }
+    const da=dg(A,j), db=dg(B,j);
+    const anyReal=real(A,ka,j)||real(B,kb,j)||j<kk;
+    const hasRes=(j<kk)||(j===kk)||Math.floor(R/Pw(j))>0||carry>0;
+    if(!anyReal&&!hasRes) continue;
+    let digit,txt,newC=0;
+    if(op==="+"){
+      const s=da+db+carry; digit=s%10; newC=s>=10?1:0;
+      txt=`【${placeName(j,kk)}】 ${da} ＋ ${db}${carry?" ＋ 1（くり上がり）":""} ＝ ${s}`+(newC?` → <b>${digit}</b> を 書いて、1 を 左の位へ くり上げる`:` → <b>${digit}</b> を 書く`);
+    }else{
+      let x=da-carry; newC=0;
+      if(x<db){x+=10;newC=1;}
+      digit=x-db;
+      txt=newC?`【${placeName(j,kk)}】 ${da}${carry?" − 1（かした分）":""} は ${db} より 小さいので、となりの 位から <b>1 かりて</b> ${x} − ${db} ＝ <b>${digit}</b>`
+              :`【${placeName(j,kk)}】 ${da}${carry?" − 1（かした分）":""} − ${db} ＝ <b>${digit}</b>`;
+    }
+    const cell=C(5,colOf(j),digit,sc,"ans"); cells.push(cell); ansCells[j]=cell;
+    if(newC&&j+1<=top){
+      const nj=j+1; cells.push(C(1,colOf(nj),op==="+"?"1":"−1",sc,"mk"));
+    }
+    texts.push(txt); sc++; carry=newC;
+  }
+  const raw=fixF(R,kk), ans=fmt(R,kk);
+  if(raw!==ans){
+    // 終わりの0を消す
+    let z=0; while(raw[raw.length-1-z]==="0"&&z<kk) z++;
+    for(let j=0;j<z;j++) ansCells[j].st=sc;
+    const dotAll=(z===kk);
+    if(dotAll){ const d=cells.find(c=>c.r===5&&c.ch==="."); d.st=sc; }
+    texts.push(`答えの 終わりの <b>0</b> は 消します（${raw} → <b>${ans}</b>）。`); sc++;
+  }
+  for(const c of cells) if(c.r===5) c.fin=true;
+  texts.push(`こたえは <b class="big2">${ans}</b>`);
+  return {scenes:mkScenes(texts,cells,cols,rows),ans};
+}
+
+/* --- かけ算（小数×整数・小数×小数） --- */
+function sceneMul(aS,bS){
+  const ka=places(aS),kb=places(bS),an=toInt(aS),bn=toInt(bS),k=ka+kb,tot=an*bn;
+  const totS=String(tot), bD=String(bn).split("").reverse().map(Number);
+  const orig=(aS+" × "+bS).split("");
+  const Wh=Math.max(totS.length,k+1,String(an).length,String(bn).length);
+  const cols=Math.max(Wh+1,orig.length), R0=cols, sgc=cols-Wh;
+  const cells=[], texts=[];
+  const putNum=(row,str,rightCol,at,k2,extra)=>{const s=String(str);for(let i=0;i<s.length;i++)cells.push(C(row,rightCol-(s.length-1-i),s[i],at,k2,extra));};
+  // scene 0 : 元の式
+  orig.forEach((ch,i)=>{ cells.push(C(1,i+1,ch===" "?"":ch,0,ch==="."?"dt red":"",ch==="."?{st:1}:{})); });
+  texts.push(`${aS} × ${bS} を 筆算で 計算しよう。<br>小数点に 注目！ <b>${aS}</b> は 小数点の 右が ${ka}けた、<b>${bS}</b> は ${kb===0?"整数（0けた）":`${kb}けた`} です。`);
+  // scene 1 : 整数の式
+  putNum(3,an,R0,1,"");
+  cells.push(C(4,sgc,"×",1,"sg")); putNum(4,bn,R0,1,"");
+  cells.push(C(5,1,"",1,"rule",{span:cols}));
+  texts.push(`小数点が <b>ないものと 考えて</b>、整数の かけ算 <b>${an} × ${bn}</b> を しよう。`);
+  let sc=2, row=6;
+  let totRow;
+  if(bD.length===1){
+    putNum(row,tot,R0,sc,"ans"); totRow=row;
+    texts.push(`${an} × ${bn} ＝ <b>${tot}</b>`); sc++;
+  }else{
+    bD.forEach((d,t)=>{
+      const pv=an*d; putNum(row+t,pv,R0-t,sc,"ans");
+      texts.push(`${an} × ${d} ＝ ${pv}${t?`（${["","十","百"][t]}の位の かけ算なので、${t}けた 左に ずらして 書く）`:""}`); sc++;
+    });
+    cells.push(C(row+bD.length,1,"",sc,"rule",{span:cols}));
+    row+=bD.length+1;
+    putNum(row,tot,R0,sc,"ans"); texts.push(`たすと <b>${tot}</b>`); sc++; totRow=row;
+  }
+  // 右から k けたを数える
+  for(let i=0;i<Math.min(k,totS.length);i++){ const c=cells.find(c=>c.r===totRow&&c.c===R0-i); c.hl=[sc,sc+1]; }
+  texts.push(`小数点の 右の けた数 を たそう。 ${ka} ＋ ${kb} ＝ <b>${k}けた</b>。<br>答えも 右から ${k}けた が 小数の 部分に なります。`); sc++;
+  // 小数点を打つ（0のおぎない）
+  const need=k+1>totS.length;
+  if(need) for(let i=totS.length;i<=k;i++) cells.push(C(totRow,R0-i,0,sc,"pad"));
+  cells.push(C(totRow,R0-k,".",sc,"dotp red"));
+  texts.push(need?`右から ${k}けた の ところに <b>小数点</b> を 打ちます。 けたが たりない ところは <b>0 を おぎなう</b>。`:`右から ${k}けた の ところに <b>小数点</b> を 打ちます。`);
+  sc++;
+  const raw=fixF(tot,k), ans=fmt(tot,k);
+  if(raw!==ans){
+    let z=0; while(raw[raw.length-1-z]==="0"&&z<k) z++;
+    for(let i=0;i<z;i++) cells.find(c=>c.r===totRow&&c.c===R0-i&&c.ch!==".").st=sc;
+    if(z===k) cells.find(c=>c.ch==="."&&c.k.includes("dotp")).st=sc;
+    texts.push(`答えの 終わりの <b>0</b> は 消します（${raw} → <b>${ans}</b>）。`); sc++;
+  }
+  texts.push(`こたえは <b class="big2">${ans}</b>`);
+  return {scenes:mkScenes(texts,cells,cols,totRow+1),ans};
+}
+
+/* --- わり算の筆算 --- */
+function sceneDiv(dvd,div,ext,endNote){
+  const hasDotOrig=dvd.includes("."), ds=dvd.replace(".","").split("").map(Number);
+  const intLen=hasDotOrig?dvd.indexOf("."):dvd.length, origLen=ds.length, L=origLen+ext;
+  const hasDot=L>intLen, colD=j=>3+j+(hasDot&&j>=intLen?1:0), dotCol=3+intLen;
+  const cols=2+L+(hasDot?1:0);
+  const cells=[], texts=[];
+  cells.push(C(2,1,String(div),0)); cells.push(C(2,2,"",0,"brk"));
+  cells.push(C(2,3,"",0,"over",{span:cols-2}));
+  for(let j=0;j<origLen;j++) cells.push(C(2,colD(j),ds[j],0));
+  if(hasDotOrig) cells.push(C(2,dotCol,".",0,"dt"));
+  texts.push(`${dvd} ÷ ${div} を 筆算で 計算しよう。<br>わる数 ${div} を 左に、わられる数 ${dvd} を ${"⌐"} の中に 書きます。`);
+  let sc=1;
+  if(hasDotOrig){ cells.push(C(1,dotCol,".",sc,"dt red")); texts.push("<b>商の 小数点</b> は、わられる数の 小数点の <b>真上</b> に 打ちます。"); sc++; }
+  let rem=0,qStarted=false,work=null,next=3,qs="",firstExt=true;
+  const lastI=L-1;
+  const digitsAt=(row,num,endJ,at,k)=>{const s=String(num);for(let i=0;i<s.length;i++){const jj=endJ-(s.length-1-i);cells.push(C(row,colD(Math.max(jj,0)),s[i],at,k));}};
+  for(let i=0;i<L;i++){
+    const isExt=i>=origLen, d=isExt?0:ds[i];
+    const curV=rem*10+d, q=Math.floor(curV/div), prod=q*div, r=curV-prod;
+    if(!qStarted&&q===0&&i<intLen-1){rem=curV;continue;}
+    // scene A
+    let tA="";
+    if(isExt){
+      cells.push(C(2,colD(i),0,sc,"red"));
+      if(firstExt&&!hasDotOrig){ cells.push(C(2,dotCol,".",sc,"dt red")); cells.push(C(1,dotCol,".",sc,"dt red")); tA+="わり切れないので、わられる数に <b>小数点と 0</b> を つけたして わり続けます。商にも 小数点を 打ちます。<br>"; }
+      else if(firstExt) tA+="あまりが あるので、わられる数に <b>0</b> を つけたして わり続けます。<br>";
+      else tA+="さらに <b>0</b> を つけたして わり続けます。<br>";
+      firstExt=false;
+    }
+    if(work!==null&&i>0){ cells.push(C(work,colD(i),d,sc,isExt?"red":"blue")); if(!isExt) tA+=`<b>${d}</b> を おろします。<br>`; }
+    if(q>0||qStarted||i>=intLen-1){ cells.push(C(1,colD(i),q,sc,"q")); qStarted=true; qs+=(i===intLen&&hasDot?".":"")+q; }
+    tA+=q>0?`${curV} の中に ${div} は <b>${q}こ</b> 入る → 商に <b>${q}</b> を たてる`:`${curV} は ${div} より 小さいので、商に <b>0</b> を たてる`;
+    texts.push(tA); sc++;
+    if(q>0){
+      digitsAt(next,prod,i,sc,"");
+      const pl=String(prod).length;
+      cells.push(C(next,colD(Math.max(i-pl+1,0)),"",sc,"rb",{span:colD(i)-colD(Math.max(i-pl+1,0))+1}));
+      if(r>0||i===lastI) digitsAt(next+1,r,i,sc,"ans");
+      work=next+1; next+=2;
+      texts.push(`${div} × ${q} ＝ ${prod}。 ${curV} − ${prod} ＝ <b>${r}</b>`); sc++;
+    }
+    rem=r;
+  }
+  const quot=qs.replace(/^\./,"0.");
+  for(const c of cells) if(c.k==="q") c.fin=true;
+  const rows=next+(work!==null?0:0);
+  if(endNote) texts.push(endNote(quot,rem)); else texts.push(`あまりが <b>0</b> に なったので おわり。 こたえは <b class="big2">${fmt(Math.round(Number(quot)*1000000),6)}</b>`);
+  return {scenes:mkScenes(texts,cells,cols,rows),quot,rem};
+}
+
+/* --- 小数点のいどう（わる数を整数に） --- */
+function sceneShift(aS,bS){
+  const kb=places(bS), aN=shiftRight(aS,kb), bN=String(toInt(bS));
+  const big=s=>`<div class="mv">${s}</div>`;
+  const ss=[];
+  ss.push({t:`<b>${aS} ÷ ${bS}</b> を 計算しよう。 わる数が 小数だね。 こんなときは どうする？`,v:()=>big(`${aS} ÷ ${bS}`)});
+  ss.push({t:`わる数 <b>${bS}</b> を 整数に するために、小数点を <b>右へ ${kb}けた</b> うごかします（${bS} → ${bN}）。`,
+    v:()=>big(`${aS} ÷ <span class="pop"><span class="red">${bN}</span></span>`)+`<div class="arrow pop">${bS} → ${bN}　<span class="red">小数点を 右へ ${kb}けた</span></div>`});
+  ss.push({t:`わられる数 <b>${aS}</b> も、<b>同じだけ</b> 右へ ${kb}けた うごかします（${aS} → ${aN}）。${places(aS)<kb?"<br>けたが たりないときは 0 を おぎなうよ。":""}`,
+    v:()=>big(`<span class="pop"><span class="red">${aN}</span></span> ÷ ${bN}`)+`<div class="arrow pop">${aS} → ${aN}　<span class="red">同じだけ 右へ ${kb}けた</span></div>`});
+  ss.push({t:`これで <b>${aN} ÷ ${bN}</b> の 整数に 近い わり算に なりました。 筆算で 計算しよう。 <br><span class="note">（わり算では わる数と わられる数に 同じ数を かけても 答えは 同じ だから できるよ）</span>`,
+    v:()=>big(`${aN} ÷ ${bN}`)});
+  return {scenes:ss,aN,bN};
+}
+
+/* --- いろいろな図 --- */
+const H=(t,html)=>({t,v:()=>html});
+function scenePlaceValue(){
+  const strips=n=>Array.from({length:n},(_,i)=>`<i class="ten pop" style="animation-delay:${i*0.06}s"></i>`).join("");
+  const s=[];
+  s.push(H("この 大きな 四角を <b>1</b> と します。",`<div class="pv"><div class="whole pop">1</div></div>`));
+  s.push(H("1を <b>10こに 同じように</b> 分けた 1こぶんを <b>0.1</b>（れい てん いち）と 書きます。",`<div class="pv"><div class="tens">${strips(10)}</div></div><div class="cap pop">0.1が 10こで 1</div>`));
+  s.push(H("<b>1が 1こ</b> と <b>0.1が 3こ</b> で、<b>1.3</b>（いってん さん）です。",`<div class="pv"><div class="whole sm">1</div><span class="plus">＋</span><div class="tens"><i class="ten on"></i><i class="ten on"></i><i class="ten on pop"></i><i class="ten"></i><i class="ten"></i><i class="ten"></i><i class="ten"></i><i class="ten"></i><i class="ten"></i><i class="ten"></i></div></div><div class="cap pop">1 ＋ 0.3 ＝ 1.3</div>`));
+  s.push(H("小数点（.）の <b>左</b> は 整数、<b>右</b> は 0.1の位・0.01の位… と 続きます。",`<table class="pvt pop"><tr><th>一の位</th><th></th><th>0.1の位</th></tr><tr><td>1</td><td>.</td><td>3</td></tr></table>`));
+  s.push(H("<b>1.3</b> は <b>0.1を 13こ</b> あつめた 数 とも 言えます。",`<div class="pv"><div class="tens wide">${Array.from({length:13},(_,i)=>`<i class="ten on pop" style="animation-delay:${i*0.05}s"></i>`).join("")}</div></div><div class="cap pop">0.1 × 13 ＝ 1.3</div>`));
+  return s;
+}
+function sceneBars(){
+  const row=(lab,v,w,cls)=>`<div class="brow ${cls||""}"><span class="blab">${lab}</span><div class="bar"><i style="--w:${w}%">${v}</i></div></div>`;
+  const R=[row("もとの 数","8",40)];
+  const s=[];
+  s.push(H("もとの 数 <b>8</b> を ぼうの 長さで あらわします。",R[0]));
+  R.push(row("8 × 2","16",80,"up")); s.push(H("<b>8 × 2 ＝ 16</b>。 1より 大きい 数を かけると、もとの 数より <b>大きく</b> なります。",R.join("")));
+  R.push(row("8 × 0.5","4",20,"down")); s.push(H("<b>8 × 0.5 ＝ 4</b>。 <b>1より 小さい</b> 数を かけると、もとの 数より <b>小さく</b> なります。",R.join("")));
+  R.push(row("8 ÷ 2","4",20,"down")); s.push(H("<b>8 ÷ 2 ＝ 4</b>。 1より 大きい 数で わると、もとの 数より 小さく なります。",R.join("")));
+  R.push(row("8 ÷ 0.5","16",80,"up")); s.push(H("<b>8 ÷ 0.5 ＝ 16</b>。 <b>1より 小さい</b> 数で わると、もとの 数より <b>大きく</b> なります。<br>8の中に 0.5 は 16こ 入るからです。",R.join("")));
+  s.push(H("まとめ：<br>・1より小さい数を <b>かける</b> → 小さくなる<br>・1より小さい数で <b>わる</b> → 大きくなる<br>答えが 合っているか、見積もりに 使えます。",R.join("")));
+  return s;
+}
+function sceneRound(){
+  const s=[];
+  s.push(H("<b>小数第1位</b> まで 求めたいときは、1つ下の <b>小数第2位</b> の 数を 見て 四捨五入します。",`<div class="rnd pop">2.<b>1</b><u>6</u></div><div class="cap">小数第2位 → 6</div>`));
+  s.push(H("四捨五入の ルール：<br><b>0・1・2・3・4</b> → 切りすて　／　<b>5・6・7・8・9</b> → 切り上げ",`<div class="rnd">2.<b>1</b><u>6</u></div><div class="cap pop">0〜4 は 切りすて、5〜9 は 切り上げ</div>`));
+  s.push(H("小数第2位の <b>6</b> は 5以上 だから <b>切り上げ</b>。 1 が 1つ 大きくなって <b>2.2</b>。",`<div class="rnd">2.<b>1</b><u>6</u> <span class="pop">→ <span class="red">2.2</span></span></div>`));
+  s.push(H("こたえは <b>約 2.2</b>（やく にーてんに）。 「約」は 「だいたい」と いう 意味です。",`<div class="rnd big3 pop">6.5 ÷ 3 ＝ 約 <span class="red">2.2</span></div>`));
+  return s;
+}
+function sceneRemainder(){
+  return [
+    H("<b>あまり</b> の 小数点は、<b>うごかす前</b> の 小数点の 位置に そろえます。<br>8.7 ÷ 0.4 は 87 ÷ 4 ＝ 21 あまり 3 でも、あまりは <b>0.3</b>！",`<div class="mv">8.7 ÷ 0.4 ＝ 21 あまり <span class="red pop">0.3</span></div>`),
+    H("たしかめ算： <b>0.4 × 21 ＋ 0.3 ＝ 8.4 ＋ 0.3 ＝ 8.7</b>。 もとの 数に もどったね。",`<div class="mv pop">0.4 × 21 ＋ 0.3 ＝ 8.7</div>`)
+  ];
+}
+function sceneRem2(){ return [
+  H("<b>もとの 小数点の 位置</b> を 思い出そう。 <b>8.7</b> の 小数点は 7の 左 だったね。 あまり <b>3</b> の 小数点は、その 位置 に そろえます。",`<div class="mv">8<span class="red">.</span>7 → あまり <span class="pop">0<span class="red">.</span>3</span></div>`)
+];}
+function sceneFrac2Dec(){
+  const s=[];
+  s.push(H(`分数は <b>わり算</b> のことです。 ${frHTML(1,4)} は <b>1 ÷ 4</b> と 同じ。`,`<div class="mv">${frHTML(1,4)} ＝ <span class="pop">1 ÷ 4</span></div>`));
+  const d=sceneDiv("1",4,2,(q)=>`あまりが 0 に なりました。 <b>1 ÷ 4 ＝ ${q}</b>`);
+  d.scenes.forEach(x=>s.push(x));
+  s.push(H(`だから ${frHTML(1,4)} ＝ <b>0.25</b>。<br>よく 出る 分数は おぼえると べんり：`,`<div class="mv small">${frHTML(1,2)} ＝ 0.5　${frHTML(1,4)} ＝ 0.25　${frHTML(3,4)} ＝ 0.75　${frHTML(1,5)} ＝ 0.2　${frHTML(1,8)} ＝ 0.125</div>`));
+  return s;
+}
+function sceneDec2Frac(){
+  const s=[];
+  s.push(H("小数を 分数に 直そう。 <b>0.75</b> は <b>0.01が 75こ</b> だから、<b>100分の 75</b> です。",`<div class="mv">0.75 ＝ <span class="pop">${frHTML(75,100)}</span></div>`));
+  s.push(H("<b>約分</b> します。 75と 100は どちらも <b>25</b> で われます。",`<div class="mv">${frHTML(75,100)} ＝ <span class="pop">${frHTML("75 ÷ 25","100 ÷ 25")}</span></div>`));
+  s.push(H(`だから <b>0.75 ＝ ${frHTML(3,4)}</b>`,`<div class="mv">0.75 ＝ <span class="pop">${frHTML(3,4)}</span></div>`));
+  s.push(H("<b>0.1の位</b> までの 小数は 10分の○、<b>0.01の位</b> までは 100分の○、<b>0.001の位</b> までは 1000分の○ に なります。",`<div class="mv small">0.3 ＝ ${frHTML(3,10)}　0.07 ＝ ${frHTML(7,100)}　0.125 ＝ ${frHTML(125,1000)} ＝ ${frHTML(1,8)}</div>`));
+  return s;
+}
+function sceneMix(){
+  const s=[];
+  s.push(H(`<b>0.5 ＋ ${frHTML(1,4)}</b> のように、小数と 分数が まざった 計算です。 どちらかに <b>そろえて</b> 計算します。`,`<div class="mv">0.5 ＋ ${frHTML(1,4)}</div>`));
+  s.push(H(`<b>方法① 小数に そろえる</b>。 ${frHTML(1,4)} を 小数に 直すと <b>0.25</b>（1 ÷ 4）。`,`<div class="mv">0.5 ＋ <span class="pop">0.25</span></div>`));
+  s.push(H("小数どうしの たし算。 小数点を そろえて <b>0.5 ＋ 0.25 ＝ 0.75</b>。",`<div class="mv">0.5 ＋ 0.25 ＝ <span class="red pop">0.75</span></div>`));
+  s.push(H(`<b>方法② 分数に そろえる</b>。 0.5 は ${frHTML(1,2)}。 通分して ${frHTML(2,4)} ＋ ${frHTML(1,4)} ＝ <b>${frHTML(3,4)}</b>。`,`<div class="mv">${frHTML(1,2)} ＋ ${frHTML(1,4)} ＝ ${frHTML(2,4)} ＋ ${frHTML(1,4)} ＝ <span class="red pop">${frHTML(3,4)}</span></div>`));
+  s.push(H(`どちらも 同じ 大きさ。 <b>0.75 ＝ ${frHTML(3,4)}</b> です。 答えは どちらで 書いても OK。`,`<div class="mv pop">0.75 ＝ ${frHTML(3,4)}</div>`));
+  s.push(H(`気をつけて！ ${frHTML(1,3)} は <b>0.333…</b> と わり切れません。 こんなときは <b>分数に そろえます</b>。`,`<div class="mv">${frHTML(1,3)} ＝ 1 ÷ 3 ＝ 0.333… <span class="pop">（わり切れない）</span></div>`));
+  s.push(H(`<b>${frHTML(1,3)} ＋ 0.5</b> ＝ ${frHTML(1,3)} ＋ ${frHTML(1,2)} ＝ ${frHTML(2,6)} ＋ ${frHTML(3,6)} ＝ <b>${frHTML(5,6)}</b>`,`<div class="mv small">${frHTML(1,3)} ＋ 0.5 ＝ ${frHTML(1,3)} ＋ ${frHTML(1,2)} ＝ <span class="pop">${frHTML(2,6)} ＋ ${frHTML(3,6)}</span> ＝ <span class="red pop">${frHTML(5,6)}</span></div>`));
+  return s;
+}
+function sceneApply(){
+  return [
+    H("<b>割合</b>： 0.25 は <b>25%</b>。 小数を 100倍 すると パーセントに なります。 0.4 なら 40%。",`<div class="mv">0.25 ＝ <span class="pop red">25%</span></div>`),
+    H("<b>速さ</b>： 時速 4.5km で 2時間 歩くと、<b>4.5 × 2 ＝ 9km</b>（道のり ＝ 速さ × 時間）。",`<div class="mv">4.5 × 2 ＝ <span class="pop red">9</span> km</div>`),
+    H("<b>面積</b>： たて 2.5m、よこ 1.2m の 長方形の 面積は <b>2.5 × 1.2 ＝ 3</b>。 3 ㎡ です。",`<div class="mv">2.5 × 1.2 ＝ <span class="pop red">3</span> ㎡</div>`),
+    H("小数の 計算は、<b>割合・速さ・面積・体積</b> など いろいろな ばめんで 使います。 計算が しっかり できると、算数が ぐんと ラクに なるよ！",`<div class="mv pop">🍎 小数マスターに なろう！</div>`)
+  ];
+}
+function joinWithTitle(parts){ // parts: [{title,scenes}]
+  const out=[];
+  parts.forEach((pt,i)=>{ pt.scenes.forEach((sc,j)=>out.push(j===0&&pt.title?{t:`<span class="ex">${pt.title}</span><br>`+sc.t,v:sc.v}:sc)); });
+  return out;
+}
+const LESSONS=[
+  {id:"L3-1",grade:3,title:"小数の しくみ",point:"0.1の位まで。1を 10こに 分けた 1こぶんが 0.1",build:()=>scenePlaceValue(),practice:{op:3}},
+  {id:"L3-2",grade:3,title:"小数の たし算",point:"小数点を たてに そろえて 筆算",build:()=>sceneAddSub("3.4","2.8","+").scenes,practice:{op:1}},
+  {id:"L3-3",grade:3,title:"小数の ひき算",point:"小数点を そろえて、ひけないときは となりから かりる",build:()=>sceneAddSub("5.2","1.7","-").scenes,practice:{op:2}},
+  {id:"L4-1",grade:4,title:"けた数が ちがう たし算・ひき算",point:"0 を おぎなって けた数を そろえる。 答えの 終わりの 0 は 消す",
+    build:()=>joinWithTitle([{title:"れい① 3.2 − 1.15",scenes:sceneAddSub("3.2","1.15","-").scenes},{title:"れい② 1.85 ＋ 2.15（答えの 終わりの 0 に 注意）",scenes:sceneAddSub("1.85","2.15","+").scenes}]),practice:{op:3,digits:2}},
+  {id:"L4-2",grade:4,title:"小数 × 整数",point:"整数の かけ算を してから 小数点を 打つ",
+    build:()=>joinWithTitle([{title:"れい① 2.4 × 3",scenes:sceneMul("2.4","3").scenes},{title:"れい② 2.5 × 4（答えの 終わりの 0 に 注意）",scenes:sceneMul("2.5","4").scenes}]),practice:{op:4,form:2}},
+  {id:"L4-3",grade:4,title:"小数 ÷ 整数",point:"商の 小数点は わられる数の 小数点の 真上",build:()=>sceneDiv("7.2",3,0).scenes,practice:{op:5,form:2,divk:2}},
+  {id:"L4-4",grade:4,title:"わり進む わり算",point:"あまりが でたら 0 を つけたして わり切れるまで",build:()=>sceneDiv("1",4,2,(q)=>`あまりが 0 に なったので おわり。 <b>1 ÷ 4 ＝ ${q}</b>`).scenes,practice:{op:5,form:2,divk:3}},
+  {id:"L5-1",grade:5,title:"小数 × 小数",point:"整数の かけ算 → 小数の けた数ぶん 小数点を 左へ",
+    build:()=>joinWithTitle([{title:"れい① 2.3 × 1.4",scenes:sceneMul("2.3","1.4").scenes},{title:"れい② 0.2 × 0.3（0 を おぎなう）",scenes:sceneMul("0.2","0.3").scenes}]),practice:{op:4,form:3}},
+  {id:"L5-2",grade:5,title:"小数 ÷ 小数",point:"わる数を 整数に する → わられる数も 同じだけ 右へ",
+    build:()=>{const sh=sceneShift("9.3","0.6");return sh.scenes.concat(sceneDiv("93",6,1,(q)=>`あまりが 0 に なったので おわり。 <b>9.3 ÷ 0.6 ＝ ${q}</b>`).scenes);},practice:{op:5,form:3,divk:3}},
+  {id:"L5-3",grade:5,title:"あまりの ある わり算",point:"あまりの 小数点は うごかす前の 位置に そろえる",
+    build:()=>{const sh=sceneShift("8.7","0.4");const dv=sceneDiv("87",4,0,(q,r)=>`商は <b>${q}</b>、あまりは <b>${r}</b>。 でも あまりの 小数点は <b>うごかす前</b> の 位置！`).scenes;return sh.scenes.concat(dv,sceneRem2(),sceneRemainder());},practice:{op:5,form:3,divk:4}},
+  {id:"L5-4",grade:5,title:"商の 四捨五入",point:"1つ下の 位まで 求めて 四捨五入",
+    build:()=>sceneDiv("6.5",3,1,(q,r)=>`商を 小数第2位まで 求めると <b>${q}</b>（あまり ${r}）。 小数第1位までに したいので、四捨五入 します。`).scenes.concat(sceneRound()),practice:{op:5,form:2,divk:5}},
+  {id:"L5-5",grade:5,title:"かけ算・わり算と 数の 大きさ",point:"1より 小さい数を かけると 小さく、わると 大きくなる",build:()=>sceneBars(),practice:{op:6}},
+  {id:"L6-1",grade:6,title:"分数を 小数に 直す",point:"分数は わり算。 分子 ÷ 分母",build:()=>sceneFrac2Dec(),practice:{op:7}},
+  {id:"L6-2",grade:6,title:"小数を 分数に 直す",point:"0.01が 75こ → 100分の 75 → 約分",build:()=>sceneDec2Frac(),practice:{op:7}},
+  {id:"L6-3",grade:6,title:"分数と 小数の 混合計算",point:"どちらかに そろえて 計算。 わり切れないときは 分数に",build:()=>sceneMix(),practice:{op:7}},
+  {id:"L6-4",grade:6,title:"いろいろな ばめんで つかう",point:"割合・速さ・面積・体積への 応用",build:()=>sceneApply(),practice:{op:7}}
+];
+const LMAP=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+
+/* ========== 解説 画面 ========== */
+let EX={grade:3}, LS={l:null,scenes:[],i:0,timer:null};
+function showExplain(){
+  show("explain");
+  document.querySelectorAll("#exGrade button").forEach(b=>b.classList.toggle("on",+b.dataset.g===EX.grade));
+  const g=EX.grade;
+  const list=LESSONS.filter(l=>l.grade===g);
+  const lab={3:"3年",4:"4年",5:"5年",6:"6年"};
+  $("exList").innerHTML=list.map(l=>`<button class="lcard" data-id="${l.id}"><span class="lt">${l.title}</span><span class="lp">${l.point}</span><span class="go">見る ▶</span></button>`).join("");
+  $("exList").querySelectorAll(".lcard").forEach(b=>b.addEventListener("click",()=>openLesson(b.dataset.id,"explain")));
+  $("exHint").textContent=(g>cur.grade?"予習：これから 習う ないよう":g<cur.grade?"復習：前の 学年の ないよう":"いま の 学年の ないよう")+`（${lab[g]}）`;
+}
+function openLesson(id,back){
+  const l=LMAP[id]; LS={l,scenes:l.build(),i:0,timer:null}; lessonBack=back||"explain";
+  show("lesson"); $("lsTitle").textContent=`${l.grade}年　${l.title}`; $("lsPoint").textContent="ポイント："+l.point;
+  renderLesson();
+}
+function renderLesson(){
+  const n=LS.scenes.length, sc=LS.scenes[LS.i];
+  $("lsText").innerHTML=sc.t; $("lsVisual").innerHTML=sc.v();
+  $("lsStep").textContent=`${LS.i+1} / ${n}`;
+  $("lsBar").style.width=((LS.i+1)/n*100)+"%";
+  $("btnLsPrev").disabled=LS.i===0; $("btnLsNext").disabled=LS.i>=n-1;
+  $("lsEnd").classList.toggle("hidden",LS.i<n-1);
+  if(LS.i>=n-1) stopAuto();
+}
+function lsMove(d){ const n=LS.scenes.length; LS.i=Math.max(0,Math.min(n-1,LS.i+d)); renderLesson(); }
+function stopAuto(){ if(LS&&LS.timer){clearInterval(LS.timer);LS.timer=null;} const b=$("btnLsAuto"); if(b) b.textContent="▶▶ じどうで 見る"; }
+function toggleAuto(){
+  if(LS.timer){stopAuto();return;}
+  if(LS.i>=LS.scenes.length-1){LS.i=0;renderLesson();}
+  $("btnLsAuto").textContent="⏸ とめる";
+  LS.timer=setInterval(()=>{ if(LS.i>=LS.scenes.length-1){stopAuto();return;} lsMove(1); },3200);
+}
+function practiceFromLesson(){
+  const l=LS.l, pr=l.practice||{};
+  setGrade(l.grade);
+  $("op").value=String(pr.op||3); $("form").value=String(pr.form||1); $("digits").value=String(pr.digits||0); $("divk").value=String(pr.divk||1);
+  show("setup"); updateSetup();
+  $("btnPractice").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ---------- 起動 ---------- */
+document.querySelectorAll("#gradeSeg button").forEach(b=>b.addEventListener("click",()=>{
+  setGrade(+b.dataset.g);
+  const defOp={3:3,4:4,5:6,6:7}; $("op").value=String(defOp[cur.grade]); updateSetup();
+}));
+document.querySelectorAll("#exGrade button").forEach(b=>b.addEventListener("click",()=>{EX.grade=+b.dataset.g;showExplain();}));
+["op","form","digits","divk","frame","count"].forEach(id=>{$(id).addEventListener("input",updateSetup);$(id).addEventListener("change",updateSetup);});
+$("navPrac").addEventListener("click",toSetup);
+$("navExp").addEventListener("click",()=>{EX.grade=cur.grade;showExplain();});
+$("btnPrint").addEventListener("click",makePrint);
+$("btnRegen").addEventListener("click",makePrint);
+$("btnDoPrint").addEventListener("click",()=>window.print());
+$("chkAns").addEventListener("change",()=>document.body.classList.toggle("noans",!$("chkAns").checked));
+$("btnBack1").addEventListener("click",toSetup);
+$("btnPractice").addEventListener("click",startPractice);
+$("btnCheck").addEventListener("click",checkQ);
+$("btnNext").addEventListener("click",nextQ);
+$("btnHint").addEventListener("click",showHint);
+$("btnLessonLink").addEventListener("click",()=>openLesson(lessonFor(P.probs[P.i]),"practice"));
+$("btnBack2").addEventListener("click",toSetup);
+$("btnBack3").addEventListener("click",toSetup);
+$("btnResExplain").addEventListener("click",()=>{EX.grade=cur.grade;showExplain();});
+$("btnAgain").addEventListener("click",startPractice);
+$("btnLsPrev").addEventListener("click",()=>{stopAuto();lsMove(-1);});
+$("btnLsNext").addEventListener("click",()=>{stopAuto();lsMove(1);});
+$("btnLsFirst").addEventListener("click",()=>{stopAuto();LS.i=0;renderLesson();});
+$("btnLsAuto").addEventListener("click",toggleAuto);
+$("btnLsBack").addEventListener("click",()=>{stopAuto(); if(lessonBack==="practice"){show("practice");}else showExplain();});
+$("btnLsPractice").addEventListener("click",practiceFromLesson);
+document.addEventListener("keydown",e=>{
+  if(curView==="lesson"){ if(e.key==="ArrowRight"){stopAuto();lsMove(1);} else if(e.key==="ArrowLeft"){stopAuto();lsMove(-1);} return; }
+  if(e.key!=="Enter"||curView!=="practice") return;
+  if(e.target&&e.target.classList&&e.target.classList.contains("mgc")) return;
+  e.preventDefault(); if(P.done) nextQ(); else checkQ();
+});
+memoInit();
+updateSetup();
+</script>
 </body>
 </html>
