@@ -70,7 +70,7 @@ select,input[type=number],input[type=text]{font-family:var(--font);font-size:20p
 .pgrid{display:grid;gap:3mm 4mm;height:calc(100% - 19mm)}
 .pc{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .pc .qline{font-size:4.8mm;white-space:nowrap;min-height:6.5mm;display:flex;align-items:center;gap:1.6mm}
-.pc .frame{flex:1;border:.4mm solid #222;background-image:linear-gradient(#b9b9b9 .2mm,transparent .2mm),linear-gradient(90deg,#b9b9b9 .2mm,transparent .2mm);background-size:5mm 5mm;min-height:0}
+.pc .frame{flex:1;border:.4mm solid #222;background-image:linear-gradient(#d4d4d4 .2mm,transparent .2mm),linear-gradient(90deg,#d4d4d4 .2mm,transparent .2mm);background-size:5mm 5mm;min-height:0}
 .no{display:inline-flex;align-items:center;justify-content:center;min-width:6mm;height:6mm;border:.3mm solid #000;border-radius:50%;font-size:3.8mm;padding:0 .8mm;flex:0 0 auto}
 .tg{font-size:3.4mm;color:#333}
 .pgrid.D .pc{justify-content:center}
@@ -559,7 +559,24 @@ function updateSetup(){
 /* ---------- プリント ---------- */
 function circ(n){return `<span class="no">${n}</span>`;}
 function buildSheets(s,probs){
-  const lay=layoutOf(s), [cols,rows]=LAYOUT[lay], cap=CAP[lay], pages=Math.ceil(probs.length/cap);
+  const lay=layoutOf(s); let [cols,rows]=LAYOUT[lay]; const cap0=CAP[lay], pages=Math.ceil(probs.length/cap0);
+  let cap=cap0;
+  if(probs.length<cap0){ // 1ページ未満なら、ページいっぱいに大きく並べる
+    const n=probs.length;
+    if(lay==="D"){cols=2;rows=Math.max(5,Math.ceil(n/2));}
+    else{
+      let best=null;
+      for(let k=1;k<=4;k++){
+        const rr=Math.ceil(n/k), asp=(188/k)/(257/rr);
+        if(asp<0.7||asp>2.2) continue;
+        const e=k*rr-n, d=Math.abs(asp-1.2);
+        if(!best||e<best.e||(e===best.e&&d<best.d)) best={k,rr,e,d};
+      }
+      if(!best){const rr=Math.ceil(n/2);best={k:2,rr};}
+      cols=best.k;rows=best.rr;
+    }
+    cap=cols*rows;
+  }
   const used=new Set(probs.map(p=>p.tag)); const note=[1,2,3].filter(t=>used.has(t)).map(t=>NOTES[t]).join("　");
   let html="";
   for(let pg=0;pg<pages;pg++){
@@ -1196,27 +1213,5 @@ document.addEventListener("keydown",e=>{
 memoInit();
 updateSetup();
 </script>
-  <!-- ▼ all-siteへもどるボタン（ここから） -->
-<style>
-.allsite-back{
-  position:fixed;
-  bottom:8px;
-  left:12px;
-  z-index:99999;
-  padding:6px 12px;
-  font-family:"UD デジタル 教科書体 N-R","UDデジタル教科書体 N-R","UD Digital Kyokasho N-R","UD デジタル 教科書体 NP-R","BIZ UDPGothic",sans-serif;
-  font-size:14px;
-  line-height:1.2;
-  color:#fff;
-  background:rgba(47,125,109,.88);
-  border-radius:999px;
-  text-decoration:none;
-  box-shadow:0 1px 4px rgba(0,0,0,.3);
-}
-.allsite-back:active{opacity:.7}
-@media print{.allsite-back{display:none}}
-</style>
-<a class="allsite-back" href="https://applers000.github.io/all-site/">🍎 にもどる</a>
-<!-- ▲ all-siteへもどるボタン（ここまで） -->
 </body>
 </html>
